@@ -93,7 +93,7 @@
     <h2>Dados que o aplicativo usa</h2>
     <ul>
       <li><strong>Dados do veículo:</strong> parâmetros do motor e do câmbio (rotação, pressões, temperaturas, códigos de falha etc.) lidos do scanner OBD2 conectado. Esses dados são exibidos na tela e, quando você grava uma sessão, salvos em arquivos no seu aparelho.</li>
-      <li><strong>Localização (GPS):</strong> usada apenas no recurso de viagens, para registrar o trajeto junto com os dados do veículo. O registro fica salvo localmente e só sai do aparelho se você exportar ou compartilhar o arquivo.</li>
+      <li><strong>Localização (GPS):</strong> opcional e desligada por padrão. Só é usada se você ativar "Registrar percurso com GPS" ao iniciar uma viagem, para desenhar o trajeto no mapa. O registro fica salvo localmente e só sai do aparelho se você exportar ou compartilhar o arquivo. Ao exibir o mapa, o aplicativo baixa os blocos do mapa dos servidores do OpenStreetMap, como qualquer mapa online.</li>
       <li><strong>Arquivos que você cria:</strong> logs em CSV, relatórios e backups de layout são gerados no seu aparelho. O backup para o Google Drive só acontece quando você mesmo escolhe fazê-lo, usando a sua conta.</li>
       <li><strong>Preferências:</strong> configurações do painel, scanner salvo e ajustes do aplicativo ficam armazenados localmente.</li>
     </ul>
@@ -102,7 +102,7 @@
     <h2>Permissões e por que são pedidas</h2>
     <ul>
       <li><strong>Bluetooth:</strong> conectar ao scanner OBD2 Bluetooth.</li>
-      <li><strong>Localização:</strong> registrar viagens com GPS e, em versões antigas do Android, encontrar scanners Bluetooth próximos.</li>
+      <li><strong>Localização:</strong> registrar o percurso com GPS nas viagens, apenas quando você ativa essa opção. O scanner Bluetooth é escolhido entre os aparelhos já pareados e não usa localização.</li>
       <li><strong>Rede/Wi-Fi:</strong> conectar a scanners OBD2 Wi-Fi e, somente quando você pede, enviar o backup de layout para o seu Google Drive.</li>
       <li><strong>Notificações e vibração:</strong> alarmes de parâmetros (por exemplo, temperatura alta) e avisos de conexão.</li>
       <li><strong>Serviço em primeiro plano:</strong> manter a leitura do veículo ativa com a tela apagada ou com o Android Auto.</li>
