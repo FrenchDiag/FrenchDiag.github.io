@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Visualizador de logs, FrenchDiag</title>
+<meta name="description" content="Abra o CSV de log do FrenchDiag e veja os canais em gráfico, direto no navegador. Nenhum arquivo sai do seu aparelho.">
+<meta name="theme-color" content="#0b0e07">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+/* Hallmark · shape: Workbench · genre: atmospheric · theme: brand
+ * paper: oklch(13% 0.012 130) · accent: oklch(84% 0.19 118) · display: Archivo · body: Archivo · nav: floating pill · footer: mast · signature: o gráfico de canais sobrepostos em tela cheia
+ * axes: dark/Archivo/lime · posture: Restrained · contrast: pass · v2.0.0 */
+/* Hallmark · dismissed 42 · a nav é a mesma pílula flutuante das outras páginas do site, nomeada no stamp */
+/* Hallmark · pre-emit critique: P5 H4 E5 S5 R4 V4 · weakest: H, ferramenta pede sobriedade; hierarquia vem do gráfico e dos títulos grandes */
+:root{
+  --space-3xs:2px;--space-2xs:4px;--space-xs:8px;--space-sm:12px;--space-md:16px;--space-lg:24px;--space-xl:40px;--space-2xl:64px;--space-3xl:96px;
+  --text-sm:.875rem;--text-md:1rem;--text-lg:1.25rem;
+  --text-display:clamp(2.5rem,5vw + 1rem,4.5rem);--text-title:clamp(1.25rem,.75vw + .875rem,1.625rem);--text-lead:clamp(1.125rem,.35vw + 1rem,1.375rem);
+  --ease-out:cubic-bezier(.16,1,.3,1);--dur-micro:120ms;--dur-short:220ms;
+  --container:1440px;--gutter:64px;--gap-columns:32px;
+  --z-sticky-nav:300;--z-overlay:400;
+  --color-paper:oklch(13% .012 130);--color-paper-2:oklch(17% .014 130);--color-paper-3:oklch(21% .016 130);
+  --color-ink:oklch(94% .01 120);--color-ink-2:oklch(86% .014 120);--color-muted:oklch(78% .02 120);
+  --color-rule:oklch(30% .03 130);
+  --color-accent:oklch(84% .19 118);--color-accent-ink:oklch(20% .03 120);--color-focus:oklch(86% .2 118);
+  --color-logo-bg:oklch(10% .01 130);
+  --color-chart-bg:oklch(15% .013 130);--color-grid:oklch(26% .02 130);--color-event:oklch(80% .16 80);
+  --ch-1:oklch(84% .19 118);--ch-2:oklch(78% .15 210);--ch-3:oklch(72% .18 30);--ch-4:oklch(80% .16 80);
+  --ch-5:oklch(74% .16 330);--ch-6:oklch(82% .14 170);--ch-7:oklch(76% .17 270);--ch-8:oklch(88% .12 55);
+  --ch-9:oklch(70% .14 145);--ch-10:oklch(80% .13 240);--ch-11:oklch(68% .19 15);--ch-12:oklch(86% .1 95);
+  --font-display:"Archivo",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-body:"Archivo",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --radius-card:16px;--radius-pill:999px;--tracking-display:-.02em;
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{overflow-x:clip}
+html{scrollbar-color:var(--color-muted) var(--color-paper);scroll-padding-top:var(--space-3xl);scroll-behavior:smooth}
+body{margin:0;background:var(--color-paper);color:var(--color-ink);font-family:var(--font-body);font-size:var(--text-md);line-height:1.55;-webkit-font-smoothing:antialiased;caret-color:var(--color-accent)}
+::selection{background:color-mix(in oklab,var(--color-accent) 30%,transparent);color:var(--color-ink)}
+:focus-visible{outline:2px solid var(--color-focus);outline-offset:2px}
+a{color:inherit;text-decoration-thickness:1px;text-underline-offset:.16em}
+h1,h2,h3{margin:0;font-family:var(--font-display);font-weight:900;font-synthesis:none;letter-spacing:var(--tracking-display);line-height:1.05;overflow-wrap:break-word;min-width:0;text-wrap:balance}
+h1{max-width:20ch;font-size:var(--text-display)}
+h2{font-size:var(--text-title);line-height:1.2}
+p{margin:0;text-wrap:pretty}
+svg{display:block}
+button{font-family:var(--font-body);cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed}
+.container{width:100%;max-width:var(--container);margin-inline:auto;padding-inline:var(--gutter)}
+.num{font-variant-numeric:tabular-nums}
+/* navegação: pílula flutuante, igual à página inicial */
+.nav{position:sticky;top:var(--space-md);z-index:var(--z-sticky-nav)}
+.nav-in{display:flex;align-items:center;gap:var(--space-lg);min-height:56px;padding-inline:var(--space-lg);background:color-mix(in oklab,var(--color-paper-2) 88%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--color-rule);border-radius:var(--radius-pill)}
+.brand{display:flex;align-items:center;gap:var(--space-sm);font-weight:900;font-size:var(--text-lg);text-decoration:none;white-space:nowrap}
+.brand .diag{color:var(--color-accent)}
+.brand-logo{width:34px;height:34px;border-radius:10px;overflow:hidden;background:var(--color-logo-bg);flex:none}
+.brand-logo svg{width:100%;height:100%}
+.nav-links{display:flex;gap:var(--space-2xs);margin-left:auto;align-items:center}
+.nav-links a{color:var(--color-muted);text-decoration:none;font-weight:700;font-size:var(--text-sm);padding:var(--space-sm) var(--space-md);border-radius:var(--radius-pill);min-height:44px;display:inline-flex;align-items:center;white-space:nowrap;transition:color var(--dur-micro) var(--ease-out),background-color var(--dur-micro) var(--ease-out)}
+.nav-links a:hover{color:var(--color-ink);background:var(--color-paper-3)}
+.nav-links a:active{color:var(--color-accent)}
+.nav-links a[aria-current="page"]{color:var(--color-accent)}
+.nav-links a.nav-cta{background:var(--color-paper-3);color:var(--color-ink)}
+.nav-links a.nav-cta:hover{color:var(--color-accent)}
+@media (max-width:60rem){.nav-links a[href="/#recursos"],.nav-links a[href="/#como-funciona"]{display:none}}
+@media (max-width:40rem){.brand .brand-name{display:none}.nav-links a{padding-inline:var(--space-sm)}}
+/* cabeçalho da ferramenta */
+.tool-head{padding-block:var(--space-xl) var(--space-lg)}
+.tool-head .lead{font-size:var(--text-lead);line-height:1.45;max-width:56ch;color:var(--color-ink-2);margin-top:var(--space-md)}
+.actions{display:flex;align-items:center;gap:var(--space-md);flex-wrap:wrap;margin-top:var(--space-xl)}
+.btn{display:inline-flex;align-items:center;min-height:52px;padding:var(--space-sm) var(--space-xl);border-radius:var(--radius-pill);border:1px solid transparent;font-weight:900;font-size:var(--text-md);text-decoration:none;white-space:nowrap;transition:background-color var(--dur-micro) var(--ease-out),color var(--dur-micro) var(--ease-out)}
+.btn-primary{background:var(--color-accent);color:var(--color-accent-ink)}
+.btn-primary:hover{background:var(--color-ink);color:var(--color-paper)}
+.btn-ghost{background:var(--color-paper-3);color:var(--color-ink)}
+.btn-ghost:hover{color:var(--color-accent)}
+.privacy-note{color:var(--color-muted);font-size:var(--text-sm);margin-top:var(--space-md);max-width:64ch}
+.privacy-note strong{color:var(--color-ink)}
+/* estatísticas do arquivo */
+.stats{display:none;flex-wrap:wrap;gap:var(--space-xs) var(--space-xl);border-block:1px solid var(--color-rule);padding-block:var(--space-md);margin-bottom:var(--space-lg)}
+.stats.on{display:flex}
+.stat{font-size:var(--text-sm);color:var(--color-muted)}
+.stat b{display:block;font-size:var(--text-lg);color:var(--color-ink);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+/* barra de ferramentas */
+.toolbar{scroll-margin-top:96px;display:none;align-items:center;gap:var(--space-sm);flex-wrap:wrap;margin-bottom:var(--space-md)}
+.toolbar.on{display:flex}
+.tool-btn{min-height:44px;padding:var(--space-xs) var(--space-md);border-radius:var(--radius-pill);border:1px solid var(--color-rule);background:var(--color-paper-2);color:var(--color-ink);font-weight:700;font-size:var(--text-sm);transition:color var(--dur-micro) var(--ease-out),background-color var(--dur-micro) var(--ease-out)}
+.tool-btn:hover{color:var(--color-accent);background:var(--color-paper-3)}
+.tool-btn[aria-pressed="true"]{background:var(--color-accent);color:var(--color-accent-ink);border-color:transparent}
+.toolbar .spacer{flex:1}
+.toolbar .hint{color:var(--color-muted);font-size:var(--text-sm)}
+/* área de trabalho: gráfico + canais */
+.work{display:none;grid-template-columns:minmax(0,1fr) 320px;gap:var(--gap-columns);align-items:start}
+.work.on{display:grid}
+.chart-wrap{position:relative;background:var(--color-chart-bg);border:1px solid var(--color-rule);border-radius:var(--radius-card);overflow:hidden}
+canvas#chart{display:block;width:100%;height:60vh;min-height:340px;touch-action:none;cursor:crosshair}
+.tooltip{position:absolute;pointer-events:none;background:color-mix(in oklab,var(--color-paper-2) 94%,transparent);border:1px solid var(--color-rule);border-radius:12px;padding:var(--space-sm) var(--space-md);font-size:var(--text-sm);min-width:180px;max-width:280px;display:none;z-index:5}
+.tooltip .t-time{font-weight:900;margin-bottom:var(--space-2xs);font-variant-numeric:tabular-nums}
+.tooltip .t-row{display:flex;align-items:center;gap:var(--space-xs);font-variant-numeric:tabular-nums}
+.tooltip .t-dot{width:10px;height:10px;border-radius:3px;flex:none}
+.tooltip .t-name{color:var(--color-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.tooltip .t-val{font-weight:700;white-space:nowrap}
+.tooltip .t-event{color:var(--color-event);font-weight:700;margin-top:var(--space-2xs)}
+.empty{border:1px dashed var(--color-rule);border-radius:var(--radius-card);padding:var(--space-2xl) var(--space-xl);text-align:left;color:var(--color-muted)}
+.empty h2{color:var(--color-ink);margin-bottom:var(--space-sm)}
+.empty p{max-width:58ch}
+/* lista de canais */
+.channels{background:var(--color-paper-2);border:1px solid var(--color-rule);border-radius:var(--radius-card);padding:var(--space-md)}
+.channels-head{display:flex;align-items:center;gap:var(--space-sm);flex-wrap:wrap;margin-bottom:var(--space-md)}
+.channels-head h2{margin-right:auto}
+.mini-btn{min-height:36px;padding:var(--space-2xs) var(--space-sm);border-radius:var(--radius-pill);border:1px solid var(--color-rule);background:transparent;color:var(--color-muted);font-weight:700;font-size:var(--text-sm);transition:color var(--dur-micro) var(--ease-out)}
+.mini-btn:hover{color:var(--color-accent)}
+.search{width:100%;min-height:44px;border-radius:12px;border:1px solid var(--color-rule);background:var(--color-paper);color:var(--color-ink);padding:var(--space-xs) var(--space-md);font-family:var(--font-body);font-size:var(--text-md);margin-bottom:var(--space-md)}
+.search::placeholder{color:var(--color-muted)}
+.chan-list{list-style:none;margin:0;padding:0;max-height:52vh;overflow-y:auto}
+.chan{display:flex;align-items:flex-start;gap:var(--space-sm);padding:var(--space-sm) var(--space-xs);border-top:1px solid var(--color-rule)}
+.chan:first-child{border-top:none}
+.chan input[type="checkbox"]{width:20px;height:20px;margin-top:var(--space-3xs);accent-color:var(--color-accent);flex:none;cursor:pointer}
+.chan .swatch{width:12px;height:12px;border-radius:4px;margin-top:var(--space-2xs);flex:none}
+.chan .chan-main{flex:1;min-width:0}
+.chan .chan-name{display:block;width:100%;text-align:left;background:none;border:none;padding:0;color:var(--color-ink);font-weight:700;font-size:var(--text-sm);overflow-wrap:anywhere;transition:color var(--dur-micro) var(--ease-out)}
+.chan .chan-name:hover{color:var(--color-accent)}
+.chan .chan-meta{color:var(--color-muted);font-size:.8125rem;font-variant-numeric:tabular-nums}
+.chan.off .chan-name,.chan.off .chan-meta{color:var(--color-muted)}
+.chan.off .swatch{opacity:.3}
+.solo-note{color:var(--color-muted);font-size:var(--text-sm);margin-top:var(--space-md)}
+/* arrastar arquivo */
+.drop-overlay{position:fixed;inset:0;z-index:var(--z-overlay);display:none;align-items:center;justify-content:center;background:color-mix(in oklab,var(--color-paper) 82%,transparent);padding:var(--space-xl)}
+.drop-overlay.on{display:flex}
+.drop-box{border:2px dashed var(--color-accent);border-radius:var(--radius-card);padding:var(--space-2xl);text-align:center;background:var(--color-paper-2)}
+.drop-box p{font-family:var(--font-display);font-weight:900;font-size:var(--text-title)}
+.status{color:var(--color-muted);font-size:var(--text-sm);margin-top:var(--space-md);min-height:1.4em}
+.status.error{color:var(--color-event);font-weight:700}
+/* rodapé */
+footer{padding-block:var(--space-3xl) var(--space-2xl)}
+.mast{font-family:var(--font-display);font-size:clamp(2.75rem,5vw + 1rem,5.25rem);font-weight:900;letter-spacing:var(--tracking-display);line-height:1;margin-bottom:var(--space-lg)}
+.mast .diag{color:var(--color-accent)}
+.foot-line{color:var(--color-muted);margin-bottom:var(--space-xl)}
+.foot-links{display:flex;gap:var(--space-lg);flex-wrap:wrap;border-top:1px solid var(--color-rule);padding-top:var(--space-lg)}
+.foot-links a{color:var(--color-muted);font-weight:700;text-decoration:none;min-height:44px;display:inline-flex;align-items:center;transition:color var(--dur-micro) var(--ease-out)}
+.foot-links a:hover{color:var(--color-accent)}
+@media (max-width:60rem){
+  :root{--gutter:24px}
+  .work{grid-template-columns:minmax(0,1fr)}
+  canvas#chart{height:52vh}
+  .chan-list{max-height:none}
+}
+@media (max-width:40rem){:root{--gutter:16px}.tool-head{padding-block:var(--space-xl) var(--space-lg)}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<nav class="nav container" aria-label="Principal">
+  <div class="nav-in">
+    <a class="brand" href="/" aria-label="FrenchDiag, página inicial">
+      <span class="brand-logo">
+        <svg viewBox="0 0 108 108" aria-hidden="true">
+          <defs>
+            <linearGradient id="n-f" gradientUnits="userSpaceOnUse" x1="25" y1="8" x2="60" y2="75"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#A8ADB6"/></linearGradient>
+            <linearGradient id="n-fold" gradientUnits="userSpaceOnUse" x1="25" y1="8" x2="60" y2="75"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#D4D7DC"/></linearGradient>
+            <linearGradient id="n-d" gradientUnits="userSpaceOnUse" x1="25" y1="8" x2="60" y2="75"><stop offset="0" stop-color="#D8FA00"/><stop offset="1" stop-color="#99C600"/></linearGradient>
+          </defs>
+          <rect width="108" height="108" fill="#000000"/>
+          <g transform="translate(22,24) scale(0.57)">
+            <path fill="url(#n-f)" d="M12,70 Q6,70 8,64 L19,25 C23,12 31,8 44,8 H76 C74,18 70,23 59,23 H39 C33,23 30,27 28,34 L25,44 C29,39 33,37 42,37 H58 C67,37 71,32 75,26 C73,37 70,45 61,48 C57,50 52,50 43,50 H33 C27,50 23,53 21,59 L18,68 Q17,70 12,70 Z"/>
+            <path fill="url(#n-fold)" d="M19,25 C23,12 31,8 44,8 H76 C74,18 70,23 59,23 H39 C33,23 25,25 19,32 Z"/>
+            <path fill="url(#n-d)" d="M76,25 C95,25 104,38 103,53 C102,69 91,79 75,79 H40 L44,65 Q45,62 50,62 H75 C83,62 87,58 87,52 C88,45 83,42 76,42 H70 Z"/>
+          </g>
+          <path fill="#FFFFFF" d="M44,75 H64 Q67,75 66,78 L64,83 Q63.5,84 62,84 H46 Q44.5,84 44,83 L42,78 Q41,75 44,75 Z M44,76.5 Q43,76.5 43.5,78 L45.5,82.5 H62.5 L64.5,78 Q65,76.5 64,76.5 Z"/>
+        </svg>
+      </span>
+      <span class="brand-name">French<span class="diag">Diag</span></span>
+    </a>
+    <div class="nav-links">
+      <a href="/#recursos">Recursos</a>
+      <a href="/#como-funciona">Como funciona</a>
+      <a href="/logs.html" aria-current="page">Logs</a>
+      <a href="/privacidade.html">Privacidade</a>
+      <a class="nav-cta" href="/#beta">Testar o beta</a>
+    </div>
+  </div>
+</nav>
+
+<header class="tool-head container">
+  <h1>Visualizador de logs</h1>
+  <p class="lead">Abra o CSV gravado pelo FrenchDiag e veja turbo, rotação, pressões e temperaturas no gráfico. Arraste o arquivo para qualquer lugar da página.</p>
+  <div class="actions">
+    <button class="btn btn-primary" id="pickBtn" type="button">Escolher arquivo CSV</button>
+    <button class="btn btn-ghost" id="demoBtn" type="button">Ver com dados de exemplo</button>
+    <input type="file" id="fileInput" accept=".csv,text/csv" hidden>
+  </div>
+  <p class="privacy-note"><strong>Seu log não sai daqui.</strong> O arquivo é lido e desenhado só no seu navegador, nada é enviado para servidor nenhum. Também aceita CSV de outros programas, com uma coluna de tempo e uma coluna por canal.</p>
+  <p class="status" id="status" role="status"></p>
+</header>
+
+<main class="container">
+  <div class="stats" id="stats" aria-label="Resumo do arquivo"></div>
+
+  <div class="toolbar" id="toolbar">
+    <span id="presets"></span>
+    <span class="spacer"></span>
+    <span class="hint">Roda do mouse dá zoom, arrastar move, duplo clique volta</span>
+    <button class="tool-btn" id="zoomOut" type="button" aria-label="Diminuir zoom">−</button>
+    <button class="tool-btn" id="zoomIn" type="button" aria-label="Aumentar zoom">+</button>
+    <button class="tool-btn" id="zoomReset" type="button">Ver tudo</button>
+    <button class="tool-btn" id="exportPng" type="button">Exportar PNG</button>
+  </div>
+
+  <div class="empty" id="empty">
+    <h2>Nenhum log aberto ainda</h2>
+    <p>Escolha o CSV exportado pelo FrenchDiag, arraste o arquivo para cá, ou toque em “Ver com dados de exemplo” para conhecer a ferramenta com uma puxada simulada de THP.</p>
+  </div>
+
+  <div class="work" id="work">
+    <div class="chart-wrap" id="chartWrap">
+      <canvas id="chart" aria-label="Gráfico dos canais do log"></canvas>
+      <div class="tooltip" id="tooltip"></div>
+    </div>
+    <aside class="channels" aria-label="Canais do log">
+      <div class="channels-head">
+        <h2>Canais</h2>
+        <button class="mini-btn" id="showAll" type="button">Mostrar todos</button>
+        <button class="mini-btn" id="hideAll" type="button">Ocultar</button>
+      </div>
+      <input class="search" id="chanSearch" type="search" placeholder="Buscar canal" aria-label="Buscar canal">
+      <ul class="chan-list" id="chanList"></ul>
+      <p class="solo-note">Clique no nome de um canal para ver só ele. Cada canal usa a própria escala, do mínimo ao máximo dele.</p>
+    </aside>
+  </div>
+</main>
+
+<footer class="container">
+  <div class="mast">French<span class="diag">Diag</span></div>
+  <p class="foot-line">Diagnóstico PSA para Peugeot, Citroën e DS.</p>
+  <div class="foot-links">
+    <a href="/">Página inicial</a>
+    <a href="https://instagram.com/appfrenchdiag" target="_blank" rel="noopener">Instagram @appfrenchdiag</a>
+    <a href="/privacidade.html">Política de Privacidade</a>
+  </div>
+</footer>
+
+<div class="drop-overlay" id="dropOverlay" aria-hidden="true">
+  <div class="drop-box"><p>Solte o CSV para abrir o log</p></div>
+</div>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const css = getComputedStyle(document.documentElement);
+const PALETTE = Array.from({length:12}, (_,i) => css.getPropertyValue("--ch-" + (i+1)).trim());
+const C = {
+  bg: css.getPropertyValue("--color-chart-bg").trim(),
+  grid: css.getPropertyValue("--color-grid").trim(),
+  muted: css.getPropertyValue("--color-muted").trim(),
+  ink: css.getPropertyValue("--color-ink").trim(),
+  event: css.getPropertyValue("--color-event").trim(),
+  rule: css.getPropertyValue("--color-rule").trim()
+};
+const FONT = '700 12px Archivo, system-ui, sans-serif';
+
+let channels = [], events = [], fileInfo = null;
+let view = {t0:0, t1:1}, full = {t0:0, t1:1};
+let cursorT = null;
+
+/* ---------- CSV: leitura ---------- */
+function detectDelimiter(headerLine){
+  let comma = 0, semi = 0, inQ = false;
+  for (const ch of headerLine){
+    if (ch === '"') inQ = !inQ;
+    else if (!inQ && ch === ",") comma++;
+    else if (!inQ && ch === ";") semi++;
+  }
+  return semi > comma ? ";" : ",";
+}
+/* Parser RFC4180: caminho rápido sem aspas, máquina de estados com aspas. */
+function parseRows(text, delim){
+  const rows = [];
+  if (text.indexOf('"') === -1){
+    const lines = text.split(/\r\n|\r|\n/);
+    for (let i = 0; i < lines.length; i++){
+      if (lines[i] === "" && i === lines.length - 1) continue;
+      rows.push(lines[i].split(delim));
+    }
+    return rows;
+  }
+  let row = [], field = "", inQ = false;
+  for (let i = 0; i < text.length; i++){
+    const ch = text[i];
+    if (inQ){
+      if (ch === '"'){
+        if (text[i+1] === '"'){ field += '"'; i++; }
+        else inQ = false;
+      } else field += ch;
+    } else if (ch === '"' && field === "") inQ = true;
+    else if (ch === delim){ row.push(field); field = ""; }
+    else if (ch === "\n" || ch === "\r"){
+      if (ch === "\r" && text[i+1] === "\n") i++;
+      row.push(field); field = "";
+      rows.push(row); row = [];
+    } else field += ch;
+  }
+  if (field !== "" || row.length){ row.push(field); rows.push(row); }
+  return rows;
+}
+function num(s, decimalComma){
+  if (s === undefined || s === null) return NaN;
+  s = String(s).trim();
+  if (s === "") return NaN;
+  if (decimalComma) s = s.replace(",", ".");
+  return parseFloat(s);
+}
+const norm = s => String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+
+function makeChannel(name, unit, times, values){
+  let min = Infinity, max = -Infinity, sum = 0;
+  for (let i = 0; i < values.length; i++){
+    const v = values[i];
+    if (v < min) min = v;
+    if (v > max) max = v;
+    sum += v;
+  }
+  return {name, unit: unit || "", times, values, min, max,
+          mean: values.length ? sum / values.length : 0,
+          count: values.length, visible: false, color: PALETTE[0]};
+}
+
+/* Formato FrenchDiag (longo): uma linha por parâmetro por instante. */
+function parseFrenchDiag(rows, idx, decimalComma){
+  const iTs = idx.timestamp, iPar = idx.parameter, iVal = idx.value,
+        iUnit = idx.unit, iDisp = idx.display, iQual = idx.quality,
+        iMode = idx.mode, iProf = idx.profile;
+  const byName = new Map(), evts = [];
+  let t0 = Infinity, mode = "", profile = "", samples = 0;
+  for (let r = 1; r < rows.length; r++){
+    const ts = num(rows[r][iTs], decimalComma);
+    if (isFinite(ts) && ts < t0) t0 = ts;
+  }
+  if (!isFinite(t0)) throw new Error("Nenhum timestamp válido no arquivo.");
+  for (let r = 1; r < rows.length; r++){
+    const row = rows[r];
+    if (!mode && iMode !== undefined && row[iMode]) mode = row[iMode].trim();
+    if (!profile && iProf !== undefined && row[iProf]) profile = row[iProf].trim();
+    const ts = num(row[iTs], decimalComma);
+    if (!isFinite(ts)) continue;
+    const t = (ts - t0) / 1000;
+    const par = (row[iPar] || "").trim();
+    if (!par) continue;
+    if (par === "__event__"){
+      evts.push({t, label: (iDisp !== undefined && row[iDisp] ? row[iDisp].trim() : "Evento")});
+      continue;
+    }
+    const quality = iQual !== undefined ? (row[iQual] || "").trim().toLowerCase() : "";
+    const v = num(row[iVal], decimalComma);
+    if (!isFinite(v) || quality === "unavailable") continue;
+    let ch = byName.get(par);
+    if (!ch){
+      ch = {name: par, unit: "", times: [], values: []};
+      byName.set(par, ch);
+    }
+    if (!ch.unit && iUnit !== undefined && row[iUnit]) ch.unit = row[iUnit].trim();
+    ch.times.push(t); ch.values.push(v); samples++;
+  }
+  const chans = [];
+  for (const ch of byName.values()){
+    if (ch.values.length < 2) continue;
+    chans.push(makeChannel(ch.name, ch.unit, Float64Array.from(ch.times), Float64Array.from(ch.values)));
+  }
+  return {channels: chans, events: evts, mode, profile, samples, format: "FrenchDiag"};
+}
+
+/* Formato largo genérico: primeira coluna tempo, demais canais. */
+function parseWide(rows, decimalComma){
+  const header = rows[0].map(h => (h || "").trim());
+  const cols = [];
+  for (let c = 1; c < header.length; c++){
+    if (header[c]) cols.push({c, name: header[c], times: [], values: []});
+  }
+  if (!cols.length) throw new Error("Nenhuma coluna de canal encontrada.");
+  let t0 = null, samples = 0;
+  for (let r = 1; r < rows.length; r++){
+    let t = num(rows[r][0], decimalComma);
+    if (!isFinite(t)) continue;
+    if (t > 1e12) t = t / 1000;              /* epoch ms */
+    if (t0 === null) t0 = t > 1e9 ? t : 0;   /* epoch s vira relativo */
+    t = t - t0;
+    for (const col of cols){
+      const v = num(rows[r][col.c], decimalComma);
+      if (isFinite(v)){ col.times.push(t); col.values.push(v); samples++; }
+    }
+  }
+  const chans = cols.filter(c => c.values.length >= 2)
+    .map(c => makeChannel(c.name, "", Float64Array.from(c.times), Float64Array.from(c.values)));
+  return {channels: chans, events: [], mode: "", profile: "", samples, format: "CSV largo"};
+}
+
+function parseLog(text){
+  const firstBreak = text.search(/\r|\n/);
+  const headerLine = firstBreak === -1 ? text : text.slice(0, firstBreak);
+  const delim = detectDelimiter(headerLine);
+  const rows = parseRows(text, delim);
+  if (rows.length < 2) throw new Error("Arquivo sem linhas de dados.");
+  const header = rows[0].map(h => norm((h || "").trim()));
+  const idx = {};
+  header.forEach((h, i) => { if (!(h in idx)) idx[h] = i; });
+  const decimalComma = delim === ";";
+  if ("parameter" in idx && "value" in idx && "timestamp" in idx)
+    return parseFrenchDiag(rows, idx, decimalComma);
+  return parseWide(rows, decimalComma);
+}
+
+/* ---------- exemplo simulado (puxada THP), no formato real do app ---------- */
+function demoCsv(){
+  const base = 1765000000000, lines = ["timestamp,mode,profile,parameter,value,unit,display,sample_timestamp,sample_elapsed_ms,age_ms,quality"];
+  const q = s => /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  let turbo = -0.55, rail = 52, coolant = 88, oil = 96, intake = 34;
+  const push = (t, par, v, unit, quality) => {
+    const ts = base + Math.round(t * 1000);
+    lines.push([ts, "live", "MED17.4.2", q(par), v === null ? "" : v.toFixed(2), unit, "", ts, Math.round(t * 1000), 40, quality || "ok"].join(","));
+  };
+  for (let i = 0; i <= 280; i++){
+    const t = i / 10;
+    const pulling = t >= 6 && t < 22;
+    const gearT = pulling ? (t - 6) % 5.4 : 0;
+    const rpm = pulling ? 2800 + gearT * 780 + Math.sin(t * 9) * 25
+                        : (t < 6 ? 2100 + t * 120 : 3200 - (t - 22) * 180);
+    const throttle = pulling ? 100 : (t < 6 ? 38 : 12);
+    const turboReq = pulling ? Math.min(1.45, 0.4 + gearT * 0.45) : -0.35;
+    turbo += (turboReq - turbo) * 0.16 + (Math.random() - 0.5) * 0.012;
+    const railReq = pulling ? 135 : 55;
+    rail += (railReq - rail) * 0.22 + (Math.random() - 0.5) * 1.6;
+    coolant += pulling ? 0.012 : -0.004;
+    oil += pulling ? 0.03 : -0.002;
+    intake += pulling ? 0.05 : -0.03;
+    const speed = pulling ? 42 + (t - 6) * 7.5 : 38;
+    push(t, "Rotação do motor", rpm, "rpm");
+    push(t, "Turbo solicitado", turboReq, "bar");
+    push(t, "Turbo real", turbo, "bar");
+    push(t, "Pressão do rail solicitada", railReq, "bar");
+    push(t, "Pressão do rail", rail, "bar");
+    push(t, "Posição do acelerador", throttle, "%");
+    push(t, "Temperatura da água", coolant, "°C");
+    push(t, "Temperatura do óleo", oil, "°C");
+    push(t, "Temperatura do ar de admissão", intake, "°C");
+    push(t, "Avanço de ignição, cilindro 1", pulling ? 14 - turbo * 5 + Math.random() : 22, "°");
+    push(t, "Lambda", pulling ? 0.84 + Math.random() * 0.02 : 1.0, "");
+    push(t, "Tempo de injeção", pulling ? 7.8 + Math.random() * 0.3 : 2.1, "ms");
+    push(t, "Velocidade", speed, "km/h");
+    if (i % 47 === 0) push(t, "Temperatura do óleo", null, "°C", "unavailable");
+    if (i % 61 === 0) push(t, "Lambda", 0.99, "", "stale");
+    if (i === 60){
+      const ts = base + 6000;
+      lines.push([ts, "live", "MED17.4.2", "__event__", "", "", q("Puxada de 3ª marcha, pé no fundo"), ts, 6000, 0, "event"].join(","));
+    }
+  }
+  return lines.join("\n");
+}
+
+/* ---------- seleção inicial e presets ---------- */
+const KEYWORDS = [/rotac|rpm/, /turbo real|boost/, /turbo solicit|turbo.*alvo|requested.*turbo/,
+  /rail(?! solicit)/, /acelerador|throttle|pedal/, /temperatura da agua|coolant|arrefec/, /velocidade|speed/];
+function sortAndPreselect(){
+  channels.sort((a, b) => {
+    const score = c => (c.max > c.min ? 1 : 0) * Math.min(c.count, 5000);
+    return score(b) - score(a);
+  });
+  channels.forEach((c, i) => { c.color = PALETTE[i % PALETTE.length]; c.visible = false; });
+  let picked = 0;
+  for (const re of KEYWORDS){
+    if (picked >= 6) break;
+    const c = channels.find(c => !c.visible && re.test(norm(c.name)));
+    if (c){ c.visible = true; picked++; }
+  }
+  for (const c of channels){
+    if (picked >= 6) break;
+    if (!c.visible && c.max > c.min){ c.visible = true; picked++; }
+  }
+}
+const PRESETS = [
+  {label: "Turbo", res: [/turbo/, /rotac|rpm/, /acelerador|throttle|pedal/]},
+  {label: "Motor", res: [/rotac|rpm/, /temperatura|coolant|oil temp/, /avanco|ignition|advance/]},
+  {label: "Combustível", res: [/rail|combustivel|fuel/, /injecao|injection/, /lambda|sonda/]}
+];
+function buildPresets(){
+  const box = $("presets"); box.innerHTML = "";
+  for (const p of PRESETS){
+    const matched = channels.filter(c => p.res.some(re => re.test(norm(c.name))));
+    if (matched.length < 2) continue;
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "tool-btn"; b.textContent = p.label;
+    b.style.marginRight = "8px";
+    b.addEventListener("click", () => {
+      channels.forEach(c => { c.visible = matched.includes(c); });
+      syncChannelList(); draw();
+    });
+    box.appendChild(b);
+  }
+}
+
+/* ---------- lista de canais ---------- */
+const fmt = (v, unit) => {
+  const a = Math.abs(v);
+  const s = a >= 1000 ? v.toFixed(0) : a >= 100 ? v.toFixed(1) : a >= 1 ? v.toFixed(2) : v.toFixed(3);
+  return s.replace(".", ",") + (unit ? " " + unit : "");
+};
+function buildChannelList(){
+  const ul = $("chanList"); ul.innerHTML = "";
+  for (const c of channels){
+    const li = document.createElement("li");
+    li.className = "chan" + (c.visible ? "" : " off");
+    li.dataset.name = norm(c.name);
+    const cb = document.createElement("input");
+    cb.type = "checkbox"; cb.checked = c.visible;
+    cb.setAttribute("aria-label", "Mostrar " + c.name);
+    cb.addEventListener("change", () => { c.visible = cb.checked; li.classList.toggle("off", !c.visible); draw(); });
+    const sw = document.createElement("span");
+    sw.className = "swatch"; sw.style.background = c.color;
+    const main = document.createElement("div"); main.className = "chan-main";
+    const name = document.createElement("button");
+    name.type = "button"; name.className = "chan-name";
+    name.textContent = c.name + (c.unit ? " (" + c.unit + ")" : "");
+    name.title = "Ver só este canal";
+    name.addEventListener("click", () => {
+      channels.forEach(o => { o.visible = o === c; });
+      syncChannelList(); draw();
+    });
+    const meta = document.createElement("div"); meta.className = "chan-meta";
+    meta.textContent = "mín " + fmt(c.min, "") + " · máx " + fmt(c.max, "") + " · média " + fmt(c.mean, "");
+    main.append(name, meta);
+    li.append(cb, sw, main);
+    ul.appendChild(li);
+    c._li = li; c._cb = cb;
+  }
+}
+function syncChannelList(){
+  for (const c of channels){
+    if (c._cb) c._cb.checked = c.visible;
+    if (c._li) c._li.classList.toggle("off", !c.visible);
+  }
+}
+$("chanSearch").addEventListener("input", e => {
+  const q = norm(e.target.value);
+  for (const c of channels)
+    if (c._li) c._li.style.display = !q || norm(c.name).includes(q) ? "" : "none";
+});
+$("showAll").addEventListener("click", () => { channels.forEach(c => c.visible = true); syncChannelList(); draw(); });
+$("hideAll").addEventListener("click", () => { channels.forEach(c => c.visible = false); syncChannelList(); draw(); });
+
+/* ---------- gráfico ---------- */
+const canvas = $("chart"), ctx = canvas.getContext("2d"), wrap = $("chartWrap"), tip = $("tooltip");
+const M = {l: 14, r: 14, t: 16, b: 30};
+function plotSize(){
+  const r = canvas.getBoundingClientRect();
+  return {w: r.width, h: r.height, pw: r.width - M.l - M.r, ph: r.height - M.t - M.b};
+}
+const xOf = (t, pw) => M.l + (t - view.t0) / (view.t1 - view.t0) * pw;
+const tOf = (x, pw) => view.t0 + (x - M.l) / pw * (view.t1 - view.t0);
+function fmtTime(t){
+  if (full.t1 - full.t0 < 120) return t.toFixed(t < 10 ? 1 : 0).replace(".", ",") + "s";
+  const m = Math.floor(t / 60), s = Math.floor(t % 60);
+  return m + ":" + String(s).padStart(2, "0");
+}
+function niceStep(span, target){
+  const raw = span / target, mag = Math.pow(10, Math.floor(Math.log10(raw)));
+  for (const m of [1, 2, 5, 10]) if (raw <= m * mag) return m * mag;
+  return 10 * mag;
+}
+function lowerBound(arr, v){
+  let lo = 0, hi = arr.length;
+  while (lo < hi){ const mid = (lo + hi) >> 1; if (arr[mid] < v) lo = mid + 1; else hi = mid; }
+  return lo;
+}
+function draw(){
+  if (!channels.length) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const {w, h, pw, ph} = plotSize();
+  if (canvas.width !== Math.round(w * dpr)){ canvas.width = w * dpr; canvas.height = h * dpr; }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.fillStyle = C.bg; ctx.fillRect(0, 0, w, h);
+  /* grade horizontal */
+  ctx.strokeStyle = C.grid; ctx.lineWidth = 1;
+  for (let i = 0; i <= 4; i++){
+    const y = M.t + ph * i / 4;
+    ctx.beginPath(); ctx.moveTo(M.l, y); ctx.lineTo(M.l + pw, y); ctx.stroke();
+  }
+  /* eixo X */
+  ctx.fillStyle = C.muted; ctx.font = FONT; ctx.textAlign = "center";
+  const step = niceStep(view.t1 - view.t0, Math.max(4, Math.floor(pw / 110)));
+  for (let t = Math.ceil(view.t0 / step) * step; t <= view.t1; t += step){
+    const x = xOf(t, pw);
+    ctx.strokeStyle = C.grid;
+    ctx.beginPath(); ctx.moveTo(x, M.t); ctx.lineTo(x, M.t + ph); ctx.stroke();
+    ctx.fillText(fmtTime(t), x, M.t + ph + 20);
+  }
+  /* eventos */
+  ctx.strokeStyle = C.event; ctx.fillStyle = C.event; ctx.lineWidth = 1;
+  ctx.setLineDash([4, 4]);
+  for (const ev of events){
+    if (ev.t < view.t0 || ev.t > view.t1) continue;
+    const x = xOf(ev.t, pw);
+    ctx.beginPath(); ctx.moveTo(x, M.t); ctx.lineTo(x, M.t + ph); ctx.stroke();
+    ctx.beginPath(); ctx.arc(x, M.t + 4, 3, 0, 7); ctx.fill();
+  }
+  ctx.setLineDash([]);
+  /* canais */
+  for (const c of channels){
+    if (!c.visible || c.count < 2) continue;
+    const range = (c.max - c.min) || 1;
+    const pad = range * 0.06;
+    const yOf = v => M.t + ph - (v - (c.min - pad)) / (range + pad * 2) * ph;
+    const i0 = Math.max(0, lowerBound(c.times, view.t0) - 1);
+    const i1 = Math.min(c.count - 1, lowerBound(c.times, view.t1));
+    ctx.strokeStyle = c.color; ctx.lineWidth = 1.8; ctx.lineJoin = "round";
+    ctx.beginPath();
+    if (i1 - i0 > pw * 2){
+      /* decimação min/max por pixel */
+      let started = false;
+      for (let px = 0; px < pw; px++){
+        const ta = tOf(M.l + px, pw), tb = tOf(M.l + px + 1, pw);
+        let a = lowerBound(c.times, ta), b = lowerBound(c.times, tb);
+        if (b <= a) b = a + 1;
+        let mn = Infinity, mx = -Infinity;
+        for (let i = a; i < Math.min(b, c.count); i++){
+          const v = c.values[i];
+          if (v < mn) mn = v;
+          if (v > mx) mx = v;
+        }
+        if (!isFinite(mn)) continue;
+        const x = M.l + px;
+        if (!started){ ctx.moveTo(x, yOf(mn)); started = true; }
+        ctx.lineTo(x, yOf(mx)); ctx.lineTo(x, yOf(mn));
+      }
+    } else {
+      for (let i = i0; i <= i1; i++){
+        const x = xOf(c.times[i], pw), y = yOf(c.values[i]);
+        if (i === i0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+    }
+    ctx.stroke();
+  }
+  /* cursor */
+  if (cursorT !== null && cursorT >= view.t0 && cursorT <= view.t1){
+    const x = xOf(cursorT, pw);
+    ctx.strokeStyle = C.ink; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(x, M.t); ctx.lineTo(x, M.t + ph); ctx.stroke();
+    for (const c of channels){
+      if (!c.visible) continue;
+      const s = sampleAt(c, cursorT);
+      if (!s) continue;
+      const range = (c.max - c.min) || 1, pad = range * 0.06;
+      const y = M.t + ph - (s.v - (c.min - pad)) / (range + pad * 2) * ph;
+      ctx.fillStyle = c.color;
+      ctx.beginPath(); ctx.arc(x, y, 4, 0, 7); ctx.fill();
+      ctx.strokeStyle = C.bg; ctx.lineWidth = 1.5; ctx.stroke();
+    }
+  }
+}
+function sampleAt(c, t){
+  const i = lowerBound(c.times, t);
+  let best = null;
+  for (const j of [i - 1, i]){
+    if (j < 0 || j >= c.count) continue;
+    if (!best || Math.abs(c.times[j] - t) < Math.abs(best.t - t)) best = {t: c.times[j], v: c.values[j]};
+  }
+  return best;
+}
+
+/* cursor + tooltip */
+function showTooltip(x, y){
+  if (cursorT === null){ tip.style.display = "none"; return; }
+  const rows = channels.filter(c => c.visible).map(c => {
+    const s = sampleAt(c, cursorT);
+    return s ? {c, v: s.v} : null;
+  }).filter(Boolean);
+  const nearEv = events.find(ev => Math.abs(ev.t - cursorT) < (view.t1 - view.t0) * 0.01);
+  tip.innerHTML = "";
+  const head = document.createElement("div");
+  head.className = "t-time"; head.textContent = fmtTime(cursorT);
+  tip.appendChild(head);
+  for (const {c, v} of rows){
+    const row = document.createElement("div"); row.className = "t-row";
+    const dot = document.createElement("span"); dot.className = "t-dot"; dot.style.background = c.color;
+    const name = document.createElement("span"); name.className = "t-name"; name.textContent = c.name;
+    const val = document.createElement("span"); val.className = "t-val"; val.textContent = fmt(v, c.unit);
+    row.append(dot, name, val); tip.appendChild(row);
+  }
+  if (nearEv){
+    const e = document.createElement("div"); e.className = "t-event"; e.textContent = nearEv.label;
+    tip.appendChild(e);
+  }
+  tip.style.display = "block";
+  const wr = wrap.getBoundingClientRect();
+  const flip = x > wr.width * 0.62;
+  tip.style.left = flip ? "" : (x + 16) + "px";
+  tip.style.right = flip ? (wr.width - x + 16) + "px" : "";
+  tip.style.top = Math.max(8, Math.min(y - 20, wr.height - tip.offsetHeight - 8)) + "px";
+}
+
+/* zoom, pan, pinch */
+const pointers = new Map();
+let panStart = null, pinchStart = null;
+function clampView(){
+  const span = view.t1 - view.t0, fullSpan = full.t1 - full.t0;
+  if (span >= fullSpan){ view = {...full}; return; }
+  if (view.t0 < full.t0){ view.t1 += full.t0 - view.t0; view.t0 = full.t0; }
+  if (view.t1 > full.t1){ view.t0 -= view.t1 - full.t1; view.t1 = full.t1; }
+}
+function zoomAt(tCenter, factor){
+  const span = (view.t1 - view.t0) * factor;
+  const minSpan = Math.min(0.2, (full.t1 - full.t0) / 50);
+  const s = Math.max(minSpan, Math.min(span, full.t1 - full.t0));
+  const ratio = (tCenter - view.t0) / (view.t1 - view.t0);
+  view.t0 = tCenter - s * ratio; view.t1 = view.t0 + s;
+  clampView(); draw();
+}
+canvas.addEventListener("wheel", e => {
+  e.preventDefault();
+  const r = canvas.getBoundingClientRect(), {pw} = plotSize();
+  zoomAt(tOf(e.clientX - r.left, pw), e.deltaY > 0 ? 1.18 : 1 / 1.18);
+}, {passive: false});
+canvas.addEventListener("pointerdown", e => {
+  canvas.setPointerCapture(e.pointerId);
+  pointers.set(e.pointerId, {x: e.clientX, y: e.clientY});
+  if (pointers.size === 1) panStart = {x: e.clientX, t0: view.t0, t1: view.t1, moved: false};
+  if (pointers.size === 2){
+    const [a, b] = [...pointers.values()];
+    pinchStart = {dist: Math.hypot(a.x - b.x, a.y - b.y), t0: view.t0, t1: view.t1,
+                  midX: (a.x + b.x) / 2};
+    panStart = null;
+  }
+});
+canvas.addEventListener("pointermove", e => {
+  const r = canvas.getBoundingClientRect(), {pw} = plotSize();
+  const x = e.clientX - r.left, y = e.clientY - r.top;
+  if (pointers.has(e.pointerId)) pointers.set(e.pointerId, {x: e.clientX, y: e.clientY});
+  if (pinchStart && pointers.size === 2){
+    const [a, b] = [...pointers.values()];
+    const dist = Math.hypot(a.x - b.x, a.y - b.y);
+    const midT = tOf(pinchStart.midX - r.left, pw);
+    view = {t0: pinchStart.t0, t1: pinchStart.t1};
+    zoomAt(midT, pinchStart.dist / Math.max(dist, 1));
+    return;
+  }
+  if (panStart && pointers.size === 1){
+    const dx = e.clientX - panStart.x;
+    if (Math.abs(dx) > 3) panStart.moved = true;
+    if (panStart.moved){
+      const dt = dx / pw * (panStart.t1 - panStart.t0);
+      view = {t0: panStart.t0 - dt, t1: panStart.t1 - dt};
+      clampView(); draw();
+      return;
+    }
+  }
+  cursorT = Math.max(view.t0, Math.min(view.t1, tOf(x, pw)));
+  draw(); showTooltip(x, y);
+});
+const endPointer = e => {
+  pointers.delete(e.pointerId);
+  if (pointers.size < 2) pinchStart = null;
+  if (pointers.size === 0) panStart = null;
+};
+canvas.addEventListener("pointerup", endPointer);
+canvas.addEventListener("pointercancel", endPointer);
+canvas.addEventListener("pointerleave", () => { cursorT = null; tip.style.display = "none"; draw(); });
+canvas.addEventListener("dblclick", () => { view = {...full}; draw(); });
+$("zoomIn").addEventListener("click", () => zoomAt((view.t0 + view.t1) / 2, 1 / 1.4));
+$("zoomOut").addEventListener("click", () => zoomAt((view.t0 + view.t1) / 2, 1.4));
+$("zoomReset").addEventListener("click", () => { view = {...full}; draw(); });
+$("exportPng").addEventListener("click", () => {
+  const keep = cursorT; cursorT = null; draw();
+  canvas.toBlob(blob => {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "frenchdiag-log.png";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    cursorT = keep; draw();
+  }, "image/png");
+});
+let resizeTimer = null;
+window.addEventListener("resize", () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(draw, 120);
+});
+
+/* ---------- carregar arquivo ---------- */
+const status = $("status");
+function setStatus(msg, isError){
+  status.textContent = msg || "";
+  status.classList.toggle("error", !!isError);
+}
+function loadParsed(parsed, name){
+  if (!parsed.channels.length) throw new Error("Nenhum canal numérico encontrado nesse CSV.");
+  channels = parsed.channels; events = parsed.events;
+  sortAndPreselect();
+  let t1 = 0;
+  for (const c of channels) t1 = Math.max(t1, c.times[c.count - 1]);
+  full = {t0: 0, t1: t1 || 1}; view = {...full}; cursorT = null;
+  fileInfo = {name, ...parsed};
+  const stats = $("stats"); stats.innerHTML = "";
+  const items = [
+    ["Arquivo", name],
+    ["Duração", fmtTime(t1)],
+    ["Amostras", parsed.samples.toLocaleString("pt-BR")],
+    ["Canais", String(channels.length)],
+    ["Formato", parsed.format]
+  ];
+  if (parsed.profile) items.push(["Perfil", parsed.profile]);
+  if (parsed.mode) items.push(["Modo", parsed.mode]);
+  if (events.length) items.push(["Eventos", String(events.length)]);
+  for (const [k, v] of items){
+    const d = document.createElement("div"); d.className = "stat";
+    const b = document.createElement("b"); b.textContent = v;
+    d.append(b, document.createTextNode(k));
+    stats.appendChild(d);
+  }
+  stats.classList.add("on");
+  $("toolbar").classList.add("on");
+  $("empty").style.display = "none";
+  $("work").classList.add("on");
+  buildPresets(); buildChannelList();
+  requestAnimationFrame(draw);
+  $("toolbar").scrollIntoView({block:"start"});
+}
+async function loadFile(file){
+  setStatus("Lendo " + file.name + "…");
+  try {
+    const text = await file.text();
+    await new Promise(r => requestAnimationFrame(r));
+    loadParsed(parseLog(text), file.name);
+    setStatus("");
+  } catch (err){
+    setStatus("Não consegui abrir esse arquivo: " + err.message, true);
+  }
+}
+function loadDemo(){
+  try {
+    loadParsed(parseLog(demoCsv()), "exemplo-simulado-thp.csv");
+    setStatus("Dados de exemplo simulados, só para conhecer a ferramenta. Abra um CSV seu para ver o log de verdade.");
+  } catch (err){
+    setStatus("Erro no exemplo: " + err.message, true);
+  }
+}
+$("pickBtn").addEventListener("click", () => $("fileInput").click());
+$("fileInput").addEventListener("change", e => {
+  if (e.target.files[0]) loadFile(e.target.files[0]);
+  e.target.value = "";
+});
+$("demoBtn").addEventListener("click", loadDemo);
+
+/* arrastar e soltar em qualquer lugar */
+let dragDepth = 0;
+window.addEventListener("dragenter", e => {
+  e.preventDefault(); dragDepth++;
+  $("dropOverlay").classList.add("on");
+});
+window.addEventListener("dragleave", e => {
+  dragDepth--;
+  if (dragDepth <= 0){ dragDepth = 0; $("dropOverlay").classList.remove("on"); }
+});
+window.addEventListener("dragover", e => e.preventDefault());
+window.addEventListener("drop", e => {
+  e.preventDefault(); dragDepth = 0;
+  $("dropOverlay").classList.remove("on");
+  const file = e.dataTransfer.files && e.dataTransfer.files[0];
+  if (file) loadFile(file);
+});
+
+if (new URLSearchParams(location.search).get("demo") === "1") loadDemo();
+</script>
+</body>
+</html>
