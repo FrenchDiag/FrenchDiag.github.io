@@ -61,8 +61,10 @@ svg{display:block}
 .nav-links a[aria-current="page"]{color:var(--color-accent)}
 .nav-links a.nav-cta{background:var(--color-paper-3);color:var(--color-ink)}
 .nav-links a.nav-cta:hover{color:var(--color-accent)}
-@media (max-width:60rem){.nav-links a[href="/#como-funciona"],.nav-links a[href="/#recursos"]{display:none}}
-@media (max-width:40rem){.brand .brand-name{display:none}.nav-links a{padding-inline:var(--space-sm)}}
+@media (max-width:75rem){.nav-links a[href="/#recursos"],.nav-links a[href="/#como-funciona"]{display:none}}
+@media (max-width:60rem){.nav-links a[href="/#faq"]{display:none}}
+
+@media (max-width:40rem){.brand .brand-name{display:none}.nav-links a{padding-inline:var(--space-sm)}.nav-links a[href="/privacidade.html"]{display:none}.nav-in{gap:var(--space-sm);padding-inline:var(--space-md)}}
 /* cabeçalho do documento */
 .doc-head{padding-block:var(--space-3xl) var(--space-2xl)}
 .doc-head .updated{color:var(--color-muted);font-size:var(--text-lead);margin-top:var(--space-lg)}
