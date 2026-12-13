@@ -92,6 +92,40 @@ footer{padding-block:var(--section-gap-s) var(--space-2xl)}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 @media (max-width:60rem){:root{--gutter:24px;--section-gap-s:80px;--section-gap:96px;--section-gap-l:120px}}
 @media (max-width:40rem){:root{--gutter:16px;--section-gap-s:56px;--section-gap:72px;--section-gap-l:96px;--gap-columns:16px}}
+/* Liquid glass (inspirado em bilalgursen/liquid-glass, MIT): o site é
+   HTML puro, então o efeito foi portado para CSS/JS sem React. */
+.nav-in{
+  background:linear-gradient(135deg,rgba(255,255,255,.14),rgba(255,255,255,.04) 45%,rgba(192,220,11,.07));
+  backdrop-filter:blur(14px) saturate(160%) brightness(1.08);
+  -webkit-backdrop-filter:blur(14px) saturate(160%) brightness(1.08);
+  border:1px solid rgba(255,255,255,.22);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -1px 0 rgba(255,255,255,.08),inset 1px 0 0 rgba(255,255,255,.12),0 18px 44px -18px rgba(0,0,0,.75);
+  position:relative;overflow:hidden;
+}
+.nav-in::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:radial-gradient(320px circle at var(--mx,50%) var(--my,-40%),rgba(255,255,255,.22),transparent 60%);}
+.btn-primary{
+  position:relative;overflow:hidden;isolation:isolate;
+  background:linear-gradient(135deg,color-mix(in oklab,var(--color-accent) 82%,white),var(--color-accent) 45%,color-mix(in oklab,var(--color-accent) 78%,black));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.65),inset 0 -10px 18px -10px rgba(0,0,0,.45),0 0 0 1px color-mix(in oklab,var(--color-accent) 55%,transparent),0 14px 36px -10px color-mix(in oklab,var(--color-accent) 55%,transparent);
+  transition:transform .45s cubic-bezier(.34,1.8,.4,1),box-shadow .3s var(--ease-out);
+}
+.btn-primary::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(180px circle at var(--mx,50%) var(--my,0%),rgba(255,255,255,.55),transparent 65%);}
+.btn-primary:hover{transform:scale(1.045)}
+.btn-primary:active{transform:scale(.97);transition-duration:.12s}
+.proof span{
+  background:linear-gradient(135deg,rgba(255,255,255,.10),rgba(255,255,255,.03));
+  backdrop-filter:blur(10px) saturate(150%);-webkit-backdrop-filter:blur(10px) saturate(150%);
+  border:1px solid rgba(255,255,255,.16);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 8px 20px -12px rgba(0,0,0,.8);
+}
+.nav-links a{transition:color var(--dur-micro) var(--ease-out),background-color var(--dur-micro) var(--ease-out),transform .4s cubic-bezier(.34,1.8,.4,1)}
+.nav-links a:hover{transform:scale(1.06)}
+@media (prefers-reduced-motion:reduce){
+  .btn-primary,.nav-links a{transition:none}
+  .btn-primary:hover,.nav-links a:hover{transform:none}
+}
 </style>
 </head>
 <body>
@@ -207,6 +241,7 @@ footer{padding-block:var(--section-gap-s) var(--space-2xl)}
     <a href="/privacidade.html" aria-current="page">Política de Privacidade</a>
   </div>
 </footer>
+
 
 </body>
 </html>
