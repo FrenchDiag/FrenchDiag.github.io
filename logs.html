@@ -66,8 +66,10 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .nav-links a[aria-current="page"]{color:var(--color-accent)}
 .nav-links a.nav-cta{background:var(--color-paper-3);color:var(--color-ink)}
 .nav-links a.nav-cta:hover{color:var(--color-accent)}
-@media (max-width:60rem){.nav-links a[href="/#recursos"],.nav-links a[href="/#como-funciona"]{display:none}}
-@media (max-width:40rem){.brand .brand-name{display:none}.nav-links a{padding-inline:var(--space-sm)}}
+@media (max-width:75rem){.nav-links a[href="/#recursos"],.nav-links a[href="/#como-funciona"]{display:none}}
+@media (max-width:60rem){.nav-links a[href="/#faq"]{display:none}}
+
+@media (max-width:40rem){.brand .brand-name{display:none}.nav-links a{padding-inline:var(--space-sm)}.nav-links a[href="/privacidade.html"]{display:none}.nav-in{gap:var(--space-sm);padding-inline:var(--space-md)}}
 /* cabeçalho da ferramenta */
 .tool-head{padding-block:var(--space-xl) var(--space-lg)}
 .tool-head .lead{font-size:var(--text-lead);line-height:1.45;max-width:56ch;color:var(--color-ink-2);margin-top:var(--space-md)}
