@@ -3,130 +3,208 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Política de Privacidade — FrenchDiag</title>
+<title>Política de Privacidade, FrenchDiag</title>
 <meta name="description" content="Política de privacidade do aplicativo FrenchDiag, diagnóstico OBD2 para Peugeot, Citroën e DS.">
+<meta name="theme-color" content="#0b0e07">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='4' y='4' width='56' height='56' rx='14' fill='%23000' stroke='%23C0DC0B' stroke-width='4'/%3E%3Ctext x='32' y='42' font-family='Arial' font-weight='900' font-size='26' fill='%23C0DC0B' text-anchor='middle'%3EFD%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
-  :root{
-    --bg:#050705; --card:#0d120b; --line:#22300f;
-    --lime:#C0DC0B; --text:#f2f5ec; --muted:#b9c4a8;
-  }
-  *{margin:0;padding:0;box-sizing:border-box}
-  body{
-    background:
-      linear-gradient(rgba(192,220,11,.045) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(192,220,11,.045) 1px, transparent 1px),
-      radial-gradient(900px 500px at 50% -120px, rgba(192,220,11,.12), transparent 65%),
-      var(--bg);
-    background-size:44px 44px,44px 44px,auto,auto;
-    color:var(--text);
-    font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
-    line-height:1.65;
-  }
-  .wrap{max-width:780px;margin:0 auto;padding:0 20px 60px}
-  a{color:var(--lime)}
-  .topbar{padding:22px 0 0;text-align:center}
-  .kicker{letter-spacing:.42em;font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase}
-  .kicker-line{width:120px;height:2px;background:var(--lime);margin:12px auto 0;border-radius:2px}
-  header{padding:40px 0 6px;text-align:center}
-  .logo{width:84px;height:84px;margin:0 auto 16px;border:3px solid var(--lime);border-radius:22px;overflow:hidden;background:#000;box-shadow:0 0 30px rgba(192,220,11,.25)}
-  .logo svg{width:100%;height:100%;display:block}
-  .brand{font-size:30px;font-weight:900}
-  .brand .diag{color:var(--lime)}
-  h1{font-size:clamp(30px,6vw,42px);font-weight:900;margin-top:26px;text-align:center}
-  h1 .hl{color:var(--lime)}
-  .updated{color:var(--muted);text-align:center;margin-top:10px;font-size:15px}
-  .box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:28px 26px;margin-top:34px}
-  h2{font-size:20px;font-weight:800;margin:26px 0 8px}
-  h2:first-child{margin-top:0}
-  p,li{color:var(--muted);font-size:16px}
-  p{margin-bottom:12px}
-  ul{margin:0 0 12px 20px}
-  li{margin-bottom:6px}
-  strong{color:var(--text)}
-  footer{padding:44px 0 0;text-align:center;color:var(--muted);font-size:15px}
+/* Hallmark · shape: Long Document · genre: atmospheric · theme: brand · redesign: full
+ * paper: oklch(13% 0.012 130) · accent: oklch(84% 0.19 118) · display: Archivo · body: Archivo · nav: floating pill · footer: mast · signature: o documento em linhas de índice, mesmo sistema da página inicial
+ * axes: dark/Archivo/lime · posture: Restrained · contrast: pass · copy: verbatim (texto jurídico sem alteração) · v2.0.0 */
+/* Hallmark · pre-emit critique: P5 H4 E4 S5 R5 V4 · weakest: H, documento jurídico pede sobriedade; hierarquia vem das linhas e dos títulos grandes */
+:root{
+  --space-3xs:2px;--space-2xs:4px;--space-xs:8px;--space-sm:12px;--space-md:16px;--space-lg:24px;--space-xl:40px;--space-2xl:64px;--space-3xl:96px;--space-4xl:144px;
+  --text-sm:.875rem;--text-md:1rem;--text-lg:1.25rem;
+  --text-display-s:clamp(2.25rem,4vw + .5rem,3.75rem);--text-display:clamp(2.75rem,5vw + 1rem,5.25rem);
+  --text-section:clamp(2rem,2.5vw + 1rem,3.5rem);--text-title:clamp(1.25rem,.75vw + .875rem,1.625rem);--text-lead:clamp(1.125rem,.35vw + 1rem,1.375rem);
+  --ease-out:cubic-bezier(.16,1,.3,1);--ease-in-out:cubic-bezier(.65,0,.35,1);
+  --dur-micro:120ms;--dur-short:220ms;--dur-long:420ms;
+  --container:1440px;--gutter:64px;--gap-columns:32px;--section-gap-s:120px;--section-gap:144px;--section-gap-l:176px;
+  --z-sticky-nav:300;
+  --color-paper:oklch(13% .012 130);--color-paper-2:oklch(17% .014 130);--color-paper-3:oklch(21% .016 130);
+  --color-ink:oklch(94% .01 120);--color-ink-2:oklch(86% .014 120);--color-muted:oklch(78% .02 120);
+  --color-rule:oklch(30% .03 130);
+  --color-accent:oklch(84% .19 118);--color-accent-ink:oklch(20% .03 120);--color-focus:oklch(86% .2 118);
+  --color-logo-bg:oklch(10% .01 130);
+  --font-display:"Archivo",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-body:"Archivo",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --radius-card:16px;--radius-pill:999px;--tracking-display:-.02em;
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{overflow-x:clip}
+html{scrollbar-color:var(--color-muted) var(--color-paper);scroll-padding-top:var(--space-3xl);scroll-behavior:smooth}
+body{margin:0;background:var(--color-paper);color:var(--color-ink);font-family:var(--font-body);font-size:var(--text-md);line-height:1.55;-webkit-font-smoothing:antialiased;caret-color:var(--color-accent)}
+::selection{background:color-mix(in oklab,var(--color-accent) 30%,transparent);color:var(--color-ink)}
+:focus-visible{outline:2px solid var(--color-focus);outline-offset:2px}
+a{color:inherit;text-decoration-thickness:1px;text-underline-offset:.16em}
+h1,h2,h3{margin:0;font-family:var(--font-display);font-weight:900;font-synthesis:none;letter-spacing:var(--tracking-display);line-height:1.05;overflow-wrap:break-word;min-width:0;text-wrap:balance}
+h1{max-width:20ch;font-size:var(--text-display)}
+h2{max-width:30ch;font-size:var(--text-title);line-height:1.2}
+p{margin:0;text-wrap:pretty}
+p:not([class]){max-width:65ch}
+svg{display:block}
+.container{width:100%;max-width:var(--container);margin-inline:auto;padding-inline:var(--gutter)}
+/* navegação: pílula flutuante, igual à página inicial */
+.nav{position:sticky;top:var(--space-md);z-index:var(--z-sticky-nav)}
+.nav-in{display:flex;align-items:center;gap:var(--space-lg);min-height:56px;padding-inline:var(--space-lg);background:color-mix(in oklab,var(--color-paper-2) 88%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--color-rule);border-radius:var(--radius-pill)}
+.brand{display:flex;align-items:center;gap:var(--space-sm);font-weight:900;font-size:var(--text-lg);text-decoration:none;white-space:nowrap}
+.brand .diag{color:var(--color-accent)}
+.brand-logo{width:34px;height:34px;border-radius:10px;overflow:hidden;background:var(--color-logo-bg);flex:none}
+.brand-logo svg{width:100%;height:100%}
+.nav-links{display:flex;gap:var(--space-2xs);margin-left:auto;align-items:center}
+.nav-links a{color:var(--color-muted);text-decoration:none;font-weight:700;font-size:var(--text-sm);padding:var(--space-sm) var(--space-md);border-radius:var(--radius-pill);min-height:44px;display:inline-flex;align-items:center;white-space:nowrap;transition:color var(--dur-micro) var(--ease-out),background-color var(--dur-micro) var(--ease-out)}
+.nav-links a:hover{color:var(--color-ink);background:var(--color-paper-3)}
+.nav-links a:active{color:var(--color-accent)}
+.nav-links a[aria-current="page"]{color:var(--color-accent)}
+.nav-links a.nav-cta{background:var(--color-paper-3);color:var(--color-ink)}
+.nav-links a.nav-cta:hover{color:var(--color-accent)}
+@media (max-width:60rem){.nav-links a[href="/#como-funciona"],.nav-links a[href="/#recursos"]{display:none}}
+@media (max-width:40rem){.brand .brand-name{display:none}.nav-links a{padding-inline:var(--space-sm)}}
+/* cabeçalho do documento */
+.doc-head{padding-block:var(--space-3xl) var(--space-2xl)}
+.doc-head .updated{color:var(--color-muted);font-size:var(--text-lead);margin-top:var(--space-lg)}
+/* documento: seções em linhas de índice */
+.doc{border-top:1px solid var(--color-rule)}
+.doc-row{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:var(--gap-columns);padding-block:var(--space-xl);border-bottom:1px solid var(--color-rule);align-items:start}
+.doc-body{color:var(--color-muted);max-width:68ch}
+.doc-body p{margin-bottom:var(--space-md)}
+.doc-body p:last-child{margin-bottom:0}
+.doc-body ul{margin:0 0 var(--space-md);padding-left:var(--space-lg)}
+.doc-body li{margin-bottom:var(--space-xs)}
+.doc-body strong{color:var(--color-ink)}
+.doc-body a{color:var(--color-accent);font-weight:700}
+.doc-body a:hover{color:var(--color-ink)}
+.doc-body a:active{color:var(--color-accent)}
+@media (max-width:60rem){.doc-row{grid-template-columns:minmax(0,1fr);gap:var(--space-md);padding-block:var(--space-lg)}}
+/* rodapé */
+footer{padding-block:var(--section-gap-s) var(--space-2xl)}
+.mast{font-family:var(--font-display);font-size:var(--text-display);font-weight:900;letter-spacing:var(--tracking-display);line-height:1;margin-bottom:var(--space-lg)}
+.mast .diag{color:var(--color-accent)}
+.foot-line{color:var(--color-muted);margin-bottom:var(--space-xl)}
+.foot-links{display:flex;gap:var(--space-lg);flex-wrap:wrap;border-top:1px solid var(--color-rule);padding-top:var(--space-lg)}
+.foot-links a{color:var(--color-muted);font-weight:700;text-decoration:none;min-height:44px;display:inline-flex;align-items:center;transition:color var(--dur-micro) var(--ease-out)}
+.foot-links a:hover{color:var(--color-accent)}
+.foot-links a:active{color:var(--color-ink)}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media (max-width:60rem){:root{--gutter:24px;--section-gap-s:80px;--section-gap:96px;--section-gap-l:120px}}
+@media (max-width:40rem){:root{--gutter:16px;--section-gap-s:56px;--section-gap:72px;--section-gap-l:96px;--gap-columns:16px}}
 </style>
 </head>
 <body>
-<div class="topbar wrap">
-  <div class="kicker">Diagnóstico Automotivo</div>
-  <div class="kicker-line"></div>
-</div>
 
-<header class="wrap">
-  <div class="logo">
-    <svg viewBox="0 0 108 108" role="img" aria-label="Logo do FrenchDiag">
-      <defs>
-        <linearGradient id="fd-f" gradientUnits="userSpaceOnUse" x1="25" y1="8" x2="60" y2="75">
-          <stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#A8ADB6"/>
-        </linearGradient>
-        <linearGradient id="fd-fold" gradientUnits="userSpaceOnUse" x1="25" y1="8" x2="60" y2="75">
-          <stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#D4D7DC"/>
-        </linearGradient>
-        <linearGradient id="fd-d" gradientUnits="userSpaceOnUse" x1="25" y1="8" x2="60" y2="75">
-          <stop offset="0" stop-color="#D8FA00"/><stop offset="1" stop-color="#99C600"/>
-        </linearGradient>
-      </defs>
-      <rect width="108" height="108" fill="#000000"/>
-      <g transform="translate(22,24) scale(0.57)">
-        <path fill="url(#fd-f)" d="M12,70 Q6,70 8,64 L19,25 C23,12 31,8 44,8 H76 C74,18 70,23 59,23 H39 C33,23 30,27 28,34 L25,44 C29,39 33,37 42,37 H58 C67,37 71,32 75,26 C73,37 70,45 61,48 C57,50 52,50 43,50 H33 C27,50 23,53 21,59 L18,68 Q17,70 12,70 Z"/>
-        <path fill="url(#fd-fold)" d="M19,25 C23,12 31,8 44,8 H76 C74,18 70,23 59,23 H39 C33,23 25,25 19,32 Z"/>
-        <path fill="url(#fd-d)" d="M76,25 C95,25 104,38 103,53 C102,69 91,79 75,79 H40 L44,65 Q45,62 50,62 H75 C83,62 87,58 87,52 C88,45 83,42 76,42 H70 Z"/>
-      </g>
-      <path fill="#FFFFFF" d="M44,75 H64 Q67,75 66,78 L64,83 Q63.5,84 62,84 H46 Q44.5,84 44,83 L42,78 Q41,75 44,75 Z M44,76.5 Q43,76.5 43.5,78 L45.5,82.5 H62.5 L64.5,78 Q65,76.5 64,76.5 Z"/>
-      <g fill="#FFFFFF">
-        <circle cx="46.3" cy="78.5" r="0.6"/><circle cx="48.5" cy="78.5" r="0.6"/><circle cx="50.7" cy="78.5" r="0.6"/><circle cx="52.9" cy="78.5" r="0.6"/><circle cx="55.1" cy="78.5" r="0.6"/><circle cx="57.3" cy="78.5" r="0.6"/><circle cx="59.5" cy="78.5" r="0.6"/><circle cx="61.7" cy="78.5" r="0.6"/>
-        <circle cx="46.3" cy="81" r="0.6"/><circle cx="48.5" cy="81" r="0.6"/><circle cx="50.7" cy="81" r="0.6"/><circle cx="52.9" cy="81" r="0.6"/><circle cx="55.1" cy="81" r="0.6"/><circle cx="57.3" cy="81" r="0.6"/><circle cx="59.5" cy="81" r="0.6"/><circle cx="61.7" cy="81" r="0.6"/>
-      </g>
-    </svg>
+<nav class="nav container" aria-label="Principal">
+  <div class="nav-in">
+    <a class="brand" href="/" aria-label="FrenchDiag, página inicial">
+      <span class="brand-logo">
+        <svg viewBox="0 0 108 108" aria-hidden="true">
+          <defs>
+            <linearGradient id="n-f" gradientUnits="userSpaceOnUse" x1="25" y1="8" x2="60" y2="75"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#A8ADB6"/></linearGradient>
+            <linearGradient id="n-fold" gradientUnits="userSpaceOnUse" x1="25" y1="8" x2="60" y2="75"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#D4D7DC"/></linearGradient>
+            <linearGradient id="n-d" gradientUnits="userSpaceOnUse" x1="25" y1="8" x2="60" y2="75"><stop offset="0" stop-color="#D8FA00"/><stop offset="1" stop-color="#99C600"/></linearGradient>
+          </defs>
+          <rect width="108" height="108" fill="#000000"/>
+          <g transform="translate(22,24) scale(0.57)">
+            <path fill="url(#n-f)" d="M12,70 Q6,70 8,64 L19,25 C23,12 31,8 44,8 H76 C74,18 70,23 59,23 H39 C33,23 30,27 28,34 L25,44 C29,39 33,37 42,37 H58 C67,37 71,32 75,26 C73,37 70,45 61,48 C57,50 52,50 43,50 H33 C27,50 23,53 21,59 L18,68 Q17,70 12,70 Z"/>
+            <path fill="url(#n-fold)" d="M19,25 C23,12 31,8 44,8 H76 C74,18 70,23 59,23 H39 C33,23 25,25 19,32 Z"/>
+            <path fill="url(#n-d)" d="M76,25 C95,25 104,38 103,53 C102,69 91,79 75,79 H40 L44,65 Q45,62 50,62 H75 C83,62 87,58 87,52 C88,45 83,42 76,42 H70 Z"/>
+          </g>
+          <path fill="#FFFFFF" d="M44,75 H64 Q67,75 66,78 L64,83 Q63.5,84 62,84 H46 Q44.5,84 44,83 L42,78 Q41,75 44,75 Z M44,76.5 Q43,76.5 43.5,78 L45.5,82.5 H62.5 L64.5,78 Q65,76.5 64,76.5 Z"/>
+        </svg>
+      </span>
+      <span class="brand-name">French<span class="diag">Diag</span></span>
+    </a>
+    <div class="nav-links">
+      <a href="/#recursos">Recursos</a>
+      <a href="/#como-funciona">Como funciona</a>
+      <a href="/#faq">FAQ</a>
+      <a href="/privacidade.html" aria-current="page">Privacidade</a>
+      <a class="nav-cta" href="/#beta">Testar o beta</a>
+    </div>
   </div>
-  <div class="brand">French<span class="diag">Diag</span></div>
-  <h1>Política de <span class="hl">Privacidade</span></h1>
+</nav>
+
+<header class="doc-head container">
+  <h1>Política de Privacidade</h1>
   <p class="updated">Última atualização: 11 de dezembro de 2026</p>
 </header>
 
-<main class="wrap">
-  <div class="box">
-    <h2>Resumo</h2>
-    <p>O <strong>FrenchDiag</strong> é um aplicativo de diagnóstico OBD2 para veículos Peugeot, Citroën e DS. Ele funciona <strong>offline</strong>, <strong>não exige conta</strong>, <strong>não exibe anúncios</strong> e <strong>não coleta nem envia seus dados pessoais para servidores</strong>. As informações do seu veículo ficam no seu próprio aparelho.</p>
-
-    <h2>Dados que o aplicativo usa</h2>
-    <ul>
+<main class="container">
+  <div class="doc">
+    <section class="doc-row">
+      <h2>Resumo</h2>
+      <div class="doc-body">
+<p>O <strong>FrenchDiag</strong> é um aplicativo de diagnóstico OBD2 para veículos Peugeot, Citroën e DS. Ele funciona <strong>offline</strong>, <strong>não exige conta</strong>, <strong>não exibe anúncios</strong> e <strong>não coleta nem envia seus dados pessoais para servidores</strong>. As informações do seu veículo ficam no seu próprio aparelho.</p>
+      </div>
+    </section>
+    <section class="doc-row">
+      <h2>Dados que o aplicativo usa</h2>
+      <div class="doc-body">
+<ul>
       <li><strong>Dados do veículo:</strong> parâmetros do motor e do câmbio (rotação, pressões, temperaturas, códigos de falha etc.) lidos do scanner OBD2 conectado. Esses dados são exibidos na tela e, quando você grava uma sessão, salvos em arquivos no seu aparelho.</li>
       <li><strong>Localização (GPS):</strong> opcional e desligada por padrão. Só é usada se você ativar "Registrar percurso com GPS" ao iniciar uma viagem, para desenhar o trajeto no mapa. O registro fica salvo localmente e só sai do aparelho se você exportar ou compartilhar o arquivo. Ao exibir o mapa, o aplicativo baixa os blocos do mapa dos servidores do OpenStreetMap, como qualquer mapa online.</li>
       <li><strong>Arquivos que você cria:</strong> logs em CSV, relatórios e backups de layout são gerados no seu aparelho. O backup para o Google Drive só acontece quando você mesmo escolhe fazê-lo, usando a sua conta.</li>
       <li><strong>Preferências:</strong> configurações do painel, scanner salvo e ajustes do aplicativo ficam armazenados localmente.</li>
     </ul>
     <p>O FrenchDiag <strong>não</strong> coleta nome, e-mail, telefone, contatos, fotos ou qualquer dado de identificação pessoal, e não usa ferramentas de análise de uso (analytics) ou publicidade.</p>
-
-    <h2>Permissões e por que são pedidas</h2>
-    <ul>
+      </div>
+    </section>
+    <section class="doc-row">
+      <h2>Permissões e por que são pedidas</h2>
+      <div class="doc-body">
+<ul>
       <li><strong>Bluetooth:</strong> conectar ao scanner OBD2 Bluetooth.</li>
       <li><strong>Localização:</strong> registrar o percurso com GPS nas viagens, apenas quando você ativa essa opção. O scanner Bluetooth é escolhido entre os aparelhos já pareados e não usa localização.</li>
       <li><strong>Rede/Wi-Fi:</strong> conectar a scanners OBD2 Wi-Fi e, somente quando você pede, enviar o backup de layout para o seu Google Drive.</li>
       <li><strong>Notificações e vibração:</strong> alarmes de parâmetros (por exemplo, temperatura alta) e avisos de conexão.</li>
       <li><strong>Serviço em primeiro plano:</strong> manter a leitura do veículo ativa com a tela apagada ou com o Android Auto.</li>
     </ul>
-
-    <h2>Compartilhamento</h2>
-    <p>Nenhum dado é vendido ou compartilhado com terceiros pelo aplicativo. Arquivos exportados (CSV, relatórios, backups) só são enviados para onde <strong>você</strong> escolher, usando os recursos de compartilhamento do Android.</p>
-
-    <h2>Exclusão dos dados</h2>
-    <p>Como tudo fica no seu aparelho, você apaga os dados desinstalando o aplicativo ou limpando os dados dele nas configurações do Android. Arquivos exportados podem ser excluídos onde você os salvou.</p>
-
-    <h2>Crianças</h2>
-    <p>O FrenchDiag é uma ferramenta automotiva voltada a adultos e não é direcionado a crianças.</p>
-
-    <h2>Alterações nesta política</h2>
-    <p>Se esta política mudar, a nova versão será publicada nesta página, com a data de atualização ajustada acima.</p>
-
-    <h2>Contato</h2>
-    <p>Dúvidas sobre privacidade: fale com a gente pelo Instagram <a href="https://instagram.com/appfrenchdiag" target="_blank" rel="noopener">@appfrenchdiag</a>.</p>
+      </div>
+    </section>
+    <section class="doc-row">
+      <h2>Compartilhamento</h2>
+      <div class="doc-body">
+<p>Nenhum dado é vendido ou compartilhado com terceiros pelo aplicativo. Arquivos exportados (CSV, relatórios, backups) só são enviados para onde <strong>você</strong> escolher, usando os recursos de compartilhamento do Android.</p>
+      </div>
+    </section>
+    <section class="doc-row">
+      <h2>Exclusão dos dados</h2>
+      <div class="doc-body">
+<p>Como tudo fica no seu aparelho, você apaga os dados desinstalando o aplicativo ou limpando os dados dele nas configurações do Android. Arquivos exportados podem ser excluídos onde você os salvou.</p>
+      </div>
+    </section>
+    <section class="doc-row">
+      <h2>Crianças</h2>
+      <div class="doc-body">
+<p>O FrenchDiag é uma ferramenta automotiva voltada a adultos e não é direcionado a crianças.</p>
+      </div>
+    </section>
+    <section class="doc-row">
+      <h2>Alterações nesta política</h2>
+      <div class="doc-body">
+<p>Se esta política mudar, a nova versão será publicada nesta página, com a data de atualização ajustada acima.</p>
+      </div>
+    </section>
+    <section class="doc-row">
+      <h2>Contato</h2>
+      <div class="doc-body">
+<p>Dúvidas sobre privacidade: fale com a gente pelo Instagram <a href="https://instagram.com/appfrenchdiag" target="_blank" rel="noopener">@appfrenchdiag</a>.</p>
+      </div>
+    </section>
   </div>
-
-  <footer>
-    <p><a href="/">← Voltar para a página inicial</a></p>
-  </footer>
 </main>
+
+<footer class="container">
+  <div class="mast">French<span class="diag">Diag</span></div>
+  <p class="foot-line">Diagnóstico PSA para Peugeot, Citroën e DS.</p>
+  <div class="foot-links">
+    <a href="/">← Voltar para a página inicial</a>
+    <a href="https://instagram.com/appfrenchdiag" target="_blank" rel="noopener">Instagram @appfrenchdiag</a>
+    <a href="/privacidade.html" aria-current="page">Política de Privacidade</a>
+  </div>
+</footer>
+
 </body>
 </html>
