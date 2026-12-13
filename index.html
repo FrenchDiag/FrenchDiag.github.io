@@ -160,6 +160,18 @@ footer{padding-block:var(--section-gap-s) var(--space-2xl)}
 }
 @media (max-width:60rem){:root{--gutter:24px;--section-gap-s:80px;--section-gap:96px;--section-gap-l:120px}}
 @media (max-width:40rem){:root{--gutter:16px;--section-gap-s:56px;--section-gap:72px;--section-gap-l:96px;--gap-columns:16px}}
+
+/* impeccable polish preview */
+.hero .lead{max-width:34ch}
+.proof{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.proof span{border:1px solid var(--color-rule);border-radius:999px;padding:6px 14px;font-size:13px;color:var(--color-muted)}
+.proof b{color:var(--color-accent);font-weight:700}
+.cta-note{margin-top:10px;font-size:13px;color:var(--color-muted)}
+.row{transition:background .18s ease}
+.row:hover{background:color-mix(in oklab,var(--color-paper-2) 55%,transparent)}
+.row h3::before{counter-increment:feat;content:counter(feat,decimal-leading-zero) "  ";color:var(--color-accent);font-size:.72em;font-weight:700;vertical-align:.18em}
+.rows{counter-reset:feat}
+.btn-primary{box-shadow:0 0 0 1px color-mix(in oklab,var(--color-accent) 55%,transparent),0 8px 32px -8px color-mix(in oklab,var(--color-accent) 45%,transparent)}
 </style>
 </head>
 <body>
@@ -228,7 +240,9 @@ footer{padding-block:var(--section-gap-s) var(--space-2xl)}
     <p class="lead">Diagnóstico PSA para Peugeot, Citroën e DS, direto do celular.</p>
     <div class="actions">
       <a class="btn btn-primary" href="#beta">Quero ser testador beta</a>
+      <p class="cta-note">Android · teste fechado no Google Play · leva 2 minutos</p>
       <a class="text-link" href="https://instagram.com/appfrenchdiag" target="_blank" rel="noopener">@appfrenchdiag no Instagram</a>
+      <div class="proof"><span><b>THP</b> turbo solicitado x real</span><span><b>HDi</b> FAP e regeneração</span><span><b>AL4/AM6</b> câmbio automático</span><span><b>100% offline</b></span></div>
     </div>
   </div>
   <svg class="gauge" viewBox="0 0 240 240" aria-hidden="true">
