@@ -209,6 +209,56 @@ footer{padding-block:var(--section-gap-s) var(--space-2xl)}
   .btn-primary,.nav-links a{transition:none}
   .btn-primary:hover,.nav-links a:hover{transform:none}
 }
+
+/* Espaçamento — guias oficiais (Material 3 / Fluent 4px / Carbon / Atlassian),
+   referência em ~/workspace/referencias-design/guias-espacamento.md (23/12/2026).
+   Grade base 4px: todo respiro em múltiplos de 4/8, margem lateral consistente,
+   nada encostando nas bordas. Só espaçamento — sem mudança de cor/texto/estrutura. */
+:root{--gutter:64px;--gap-columns:32px}
+body{line-height:1.6}
+.lead{line-height:1.5}
+.hero{padding-block:96px 120px;gap:96px}
+.hero h1{margin-bottom:24px}
+.hero .lead{margin-bottom:32px}
+.actions{gap:24px}
+.proof{gap:8px;margin-top:24px}
+.proof span{padding:8px 16px}
+.cta-note{margin-top:12px}
+.figure{padding:40px 24px}
+.figure .d{margin-top:12px}
+.head{margin-bottom:64px}
+.head .lead{margin-top:16px}
+.row{padding-block:32px}
+.engine{padding:40px}
+.engine h3{margin-bottom:16px}
+.engine .kind{margin-bottom:12px}
+.step{padding-top:24px}
+.step::before{margin-bottom:16px}
+.step h3{margin-bottom:8px}
+.beta-in{padding-block:120px;gap:64px}
+.beta .lead{margin-top:16px}
+summary{padding-block:24px}
+details p{padding-bottom:24px}
+footer{padding-block:120px 64px}
+.mast{margin-bottom:24px}
+.foot-line{margin-bottom:40px}
+.foot-links{gap:24px;padding-top:24px}
+@media (max-width:60rem){
+  :root{--gutter:32px;--section-gap-s:96px;--section-gap:112px;--section-gap-l:128px}
+  .hero{gap:64px;padding-block:64px 96px}
+  .beta-in{padding-block:96px;gap:48px}
+  footer{padding-block:96px 48px}
+}
+@media (max-width:40rem){
+  :root{--gutter:24px;--section-gap-s:64px;--section-gap:80px;--section-gap-l:96px;--gap-columns:24px}
+  .hero{padding-block:48px 72px;gap:48px}
+  .hero-logo{margin-bottom:32px}
+  .figure{padding:32px 16px}
+  .row{padding-block:24px;gap:8px}
+  .engine{padding:32px}
+  .beta-in{padding-block:72px;gap:40px}
+  footer{padding-block:72px 48px}
+}
 </style>
 </head>
 <body>
