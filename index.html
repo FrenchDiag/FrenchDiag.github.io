@@ -261,7 +261,29 @@ footer{padding-block:120px 64px}
 }
 
 @media (max-width:40rem){.nav-in{gap:4px;padding-inline:8px}.nav-links{gap:0}.nav-links a{padding-inline:8px;font-size:13px}}
+
+/* Seletor de idioma (24/12/2026): cabe na pill sem cortar o CTA;
+   no mobile o link do Instagram sai da pill (segue no hero e no rodapé). */
+.lang-select{appearance:none;-webkit-appearance:none;background:var(--color-paper-3);color:var(--color-ink);border:1px solid var(--color-rule);border-radius:var(--radius-pill);font-family:var(--font-body);font-weight:700;font-size:var(--text-sm);min-height:44px;padding:var(--space-sm) 28px var(--space-sm) var(--space-md);cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23c8d6a0' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+.lang-select:hover{color:var(--color-accent)}
+@media (max-width:40rem){.nav-links a[href="https://instagram.com/appfrenchdiag"]{display:none}.lang-select{padding-inline:8px 24px;font-size:13px;background-position:right 8px center}}
 </style>
+<link rel="canonical" href="https://frenchdiag.github.io/">
+<link rel="alternate" hreflang="pt-BR" href="https://frenchdiag.github.io/">
+<link rel="alternate" hreflang="en" href="https://frenchdiag.github.io/en/">
+<link rel="alternate" hreflang="es" href="https://frenchdiag.github.io/es/">
+<link rel="alternate" hreflang="fr" href="https://frenchdiag.github.io/fr/">
+<link rel="alternate" hreflang="it" href="https://frenchdiag.github.io/it/">
+<link rel="alternate" hreflang="de" href="https://frenchdiag.github.io/de/">
+<link rel="alternate" hreflang="x-default" href="https://frenchdiag.github.io/">
+<script>
+/* Detecção de idioma: só na raiz, só na primeira visita (sem fd-lang salvo). */
+(function(){try{
+  if(localStorage.getItem('fd-lang'))return;
+  var m=(navigator.language||'').toLowerCase().match(/^(en|es|fr|it|de)(-|$)/);
+  if(m){localStorage.setItem('fd-lang',m[1]);location.replace('/'+m[1]+'/');}
+}catch(e){}})();
+</script>
 </head>
 <body>
 
@@ -294,6 +316,7 @@ footer{padding-block:120px 64px}
       <a href="/privacidade.html">Privacidade</a>
       <a class="nav-cta" href="#beta">Testar o beta</a>
     </div>
+    <select class="lang-select" aria-label="Idioma" onchange="try{localStorage.setItem('fd-lang',this.options[this.selectedIndex].dataset.lang)}catch(e){}location.href=this.value"><option value="/" data-lang="pt" selected>PT · Português</option><option value="/en/" data-lang="en">EN · English</option><option value="/es/" data-lang="es">ES · Español</option><option value="/fr/" data-lang="fr">FR · Français</option><option value="/it/" data-lang="it">IT · Italiano</option><option value="/de/" data-lang="de">DE · Deutsch</option></select>
   </div>
 </nav>
 
