@@ -617,5 +617,19 @@ document.querySelectorAll('.nav-in,.btn-primary').forEach(el=>{
 })();
 </script>
 <style>@media (hover:hover){.row{transition:transform .25s ease}.row:hover{transform:translateX(4px)}}</style>
+<style>
+/* dock superior mobile: seletor compacto, nada cortado (2026-12-27) */
+@media (max-width:40rem){
+  .nav-in{gap:6px;padding-inline:10px;overflow:hidden}
+  .brand-logo{width:32px;height:32px}
+  .nav-links{margin-left:auto;gap:2px;min-width:0}
+  .nav-links a{padding-inline:8px;font-size:13px;white-space:nowrap}
+  .lang-select{flex:none;width:82px;max-width:82px;padding:8px 22px 8px 10px;font-size:13px;text-overflow:ellipsis}
+}
+@media (max-width:23rem){
+  .nav-links a[href="/logs.html"]{display:none}
+  .lang-select{width:74px;max-width:74px}
+}
+</style>
 </body>
 </html>
