@@ -584,8 +584,23 @@ document.querySelectorAll('.nav-in,.btn-primary').forEach(el=>{
       });
     }, {threshold: 0.4});
     nums.forEach(function(n){ io.observe(n); });
+    /* anime.js: stagger das listas ao rolar (aprovado 2026-12-27) */
+    var io2 = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if (!e.isIntersecting) return;
+        io2.unobserve(e.target);
+        var items = e.target.querySelectorAll('.row,.engine,.step');
+        if (items.length) anime.animate(items, {
+          opacity: [0, 1], translateY: [14, 0], duration: 500,
+          delay: anime.stagger(55), ease: 'outCubic'
+        });
+      });
+    }, {threshold: 0.15});
+    document.querySelectorAll('section').forEach(function(s){ io2.observe(s); });
+
   });
 })();
 </script>
+<style>@media (hover:hover){.row{transition:transform .25s ease}.row:hover{transform:translateX(4px)}}</style>
 </body>
 </html>
