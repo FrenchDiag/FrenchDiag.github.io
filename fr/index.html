@@ -308,7 +308,7 @@ footer{padding-block:120px 64px}
       <a href="/fr/privacidade.html">Confidentialité</a>
       <a class="nav-cta" href="#beta">Tester la bêta</a>
     </div>
-    <select class="lang-select" aria-label="Langue" onchange="try{localStorage.setItem('fd-lang',this.options[this.selectedIndex].dataset.lang)}catch(e){}location.href=this.value"><option value="/" data-lang="pt">PT · Português</option><option value="/en/" data-lang="en">EN · English</option><option value="/es/" data-lang="es">ES · Español</option><option value="/fr/" data-lang="fr" selected>FR · Français</option><option value="/it/" data-lang="it">IT · Italiano</option><option value="/de/" data-lang="de">DE · Deutsch</option></select>
+    <select class="lang-select" aria-label="Langue" onchange="try{localStorage.setItem('fd-lang',this.options[this.selectedIndex].dataset.lang)}catch(e){}location.href=this.value"><option value="/" data-lang="pt">PT</option><option value="/en/" data-lang="en">EN</option><option value="/es/" data-lang="es">ES</option><option value="/fr/" data-lang="fr" selected>FR</option><option value="/it/" data-lang="it">IT</option><option value="/de/" data-lang="de">DE</option></select>
   </div>
 </nav>
 
@@ -609,7 +609,7 @@ document.querySelectorAll('.nav-in,.btn-primary').forEach(el=>{
   .brand-logo{width:32px;height:32px}
   .nav-links{margin-left:auto;gap:2px;min-width:0}
   .nav-links a{padding-inline:8px;font-size:13px;white-space:nowrap}
-  .lang-select{flex:none;width:82px;max-width:82px;padding:8px 22px 8px 10px;font-size:13px;text-overflow:ellipsis}
+  .lang-select{flex:none;width:68px;max-width:68px;padding:8px 22px 8px 10px;font-size:13px;text-overflow:ellipsis}
 }
 @media (max-width:23rem){
   .nav-links a[href="/logs.html"]{display:none}
