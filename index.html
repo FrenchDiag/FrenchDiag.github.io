@@ -277,11 +277,18 @@ footer{padding-block:120px 64px}
 <link rel="alternate" hreflang="de" href="https://frenchdiag.github.io/de/">
 <link rel="alternate" hreflang="x-default" href="https://frenchdiag.github.io/">
 <script>
-/* Detecção de idioma: só na raiz, só na primeira visita (sem fd-lang salvo). */
+/* Idioma automático: na raiz, respeita escolha salva; senão detecta do navegador. */
 (function(){try{
-  if(localStorage.getItem('fd-lang'))return;
-  var m=(navigator.language||'').toLowerCase().match(/^(en|es|fr|it|de)(-|$)/);
-  if(m){localStorage.setItem('fd-lang',m[1]);location.replace('/'+m[1]+'/');}
+  var saved = localStorage.getItem('fd-lang');
+  if (saved) { if (/^(en|es|fr|it|de)$/.test(saved)) location.replace('/'+saved+'/'); return; }
+  var langs = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language||''];
+  for (var i=0;i<langs.length;i++){
+    var m = String(langs[i]).toLowerCase().match(/^(pt|en|es|fr|it|de)(-|$)/);
+    if (!m) continue;
+    localStorage.setItem('fd-lang', m[1]);
+    if (m[1] !== 'pt') location.replace('/'+m[1]+'/');
+    return;
+  }
 }catch(e){}})();
 </script>
 </head>
