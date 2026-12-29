@@ -746,16 +746,39 @@ document.querySelectorAll('.nav-in,.btn-primary').forEach(el=>{
   var LIME=0xcdea00, stage=document.getElementById('gauge3d-stage');
   var params=new URLSearchParams(location.search);
   var frozen=params.has('t')?parseFloat(params.get('t')):null;
+  var reduced=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  var renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+  /* Skill threejs-webgl — renderer:
+     - preserveDrawingBuffer:false (o original pagava cópia do framebuffer todo
+       frame só para screenshot; captura via compositor não precisa disso)
+     - stencil:false (nada usa stencil), alpha mantido p/ fundo da página
+     - outputEncoding sRGB (r128): cor/textura corretas em vez de lavadas
+     - pixelRatio com teto 2 (já estava certo no original), reaplicado no resize */
+  var renderer;
+  try{
+    renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,
+      preserveDrawingBuffer:false,stencil:false});
+  }catch(e){
+    document.getElementById('r-boost').textContent='—';
+    return; /* sem WebGL: readout não finge valor */
+  }
+  renderer.outputEncoding=THREE.sRGBEncoding;
+  renderer.setClearColor(0x000000,0);
   stage.appendChild(renderer.domElement);
+
   var scene=new THREE.Scene();
-  var camera=new THREE.PerspectiveCamera(36,1,.1,100);
+  /* near/far justos (4–16 em vez de 0,1–100): precisão de depth, sem z-fighting */
+  var camera=new THREE.PerspectiveCamera(36,1,4,16);
   camera.position.set(0,.25,9.2); camera.lookAt(0,0,0);
-  scene.add(new THREE.AmbientLight(0xffffff,.6));
-  var key=new THREE.DirectionalLight(0xffffff,.85); key.position.set(4,6,8); scene.add(key);
-  var rim=new THREE.PointLight(LIME,.7,30); rim.position.set(-5,2,5); scene.add(rim);
+  /* 3 luzes (dentro do teto 3–5 da skill); intensidades levemente menores
+     para compensar a saída sRGB sem estourar o lime */
+  /* cores de material/luz convertidas sRGB->linear p/ a saída sRGB não lavar
+     o preto/lime (sem isso o depois ficava cinza); luzes recalibradas p/
+     manter a luminância do original */
+  function srgb(hex){return new THREE.Color(hex).convertSRGBToLinear();}
+  scene.add(new THREE.AmbientLight(0xffffff,.34));
+  var key=new THREE.DirectionalLight(0xffffff,.55); key.position.set(4,6,8); scene.add(key);
+  var rim=new THREE.PointLight(srgb(LIME),.75,30); rim.position.set(-5,2,5); scene.add(rim);
 
   var MIN=-1,MAX=2;
   function faceTexture(){
@@ -765,12 +788,10 @@ document.querySelectorAll('.nav-in,.btn-primary').forEach(el=>{
     g.addColorStop(0,'#151a10');g.addColorStop(.7,'#0c0f09');g.addColorStop(1,'#060805');
     x.fillStyle=g;x.beginPath();x.arc(cx,cy,510,0,Math.PI*2);x.fill();
     function pt(f,r){var a=(-135+270*f)*Math.PI/180;return[cx+Math.sin(a)*r,cy-Math.cos(a)*r];}
-    // arco fino: vácuo cinza, pressão lime
     function arc(f0,f1,style,w){x.strokeStyle=style;x.lineWidth=w;x.lineCap='round';x.beginPath();
       for(var i=0;i<=60;i++){var p=pt(f0+(f1-f0)*i/60,452);i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]);}x.stroke();}
     arc(0,1/3,'rgba(238,243,226,.18)',5);
     arc(1/3,1,'rgba(205,234,0,.9)',5);
-    // ticks finos a cada 0,25; números só -1,0,1,2
     x.textAlign='center';x.textBaseline='middle';
     for(var k=0;k<=12;k++){
       var v=MIN+k*.25,f=(v-MIN)/(MAX-MIN),major=(k%4===0);
@@ -784,80 +805,166 @@ document.querySelectorAll('.nav-in,.btn-primary').forEach(el=>{
     }
     x.fillStyle='rgba(205,234,0,.95)';x.font='600 34px Inter, system-ui, sans-serif';
     x.fillText('B O O S T',cx,cy+150);
-    var tex=new THREE.CanvasTexture(c);tex.anisotropy=8;return tex;
+    var tex=new THREE.CanvasTexture(c);
+    tex.encoding=THREE.sRGBEncoding; /* textura de cor = sRGB (skill: color space) */
+    tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
+    tex.minFilter=THREE.LinearMipmapLinearFilter;
+    return tex;
   }
 
+  /* Segmentos enxutos onde o olho não vê diferença neste tamanho:
+     ~8.472 -> ~5.208 triângulos (-39%), mesma silhueta lisa.
+     Meshes estáticos: matrixAutoUpdate=false (só o grupo gira). */
   var R=2.6,grp=new THREE.Group();scene.add(grp);
-  var body=new THREE.Mesh(new THREE.CylinderGeometry(R,R*.98,R*.16,96),
-    new THREE.MeshStandardMaterial({color:0x11140d,roughness:.5,metalness:.5}));
-  body.rotation.x=Math.PI/2;body.position.z=-R*.08;grp.add(body);
-  var face=new THREE.Mesh(new THREE.CircleGeometry(R*.97,96),
-    new THREE.MeshStandardMaterial({map:faceTexture(),roughness:.65,metalness:.1}));
-  face.position.z=.01;grp.add(face);
-  var bezel=new THREE.Mesh(new THREE.TorusGeometry(R*.99,R*.028,20,128),
-    new THREE.MeshStandardMaterial({color:0x3a4030,roughness:.3,metalness:.85}));
-  bezel.position.z=R*.035;grp.add(bezel);
-  var stripe=new THREE.Mesh(new THREE.TorusGeometry(R*1.015,R*.007,10,128),
-    new THREE.MeshStandardMaterial({color:LIME,emissive:LIME,emissiveIntensity:.45,roughness:.4}));
-  stripe.position.z=R*.01;grp.add(stripe);
+  function addStatic(mesh){mesh.matrixAutoUpdate=false;mesh.updateMatrix();grp.add(mesh);return mesh;}
+  var body=addStatic(new THREE.Mesh(new THREE.CylinderGeometry(R,R*.98,R*.16,72),
+    new THREE.MeshStandardMaterial({color:srgb(0x11140d),roughness:.5,metalness:.5})));
+  body.rotation.x=Math.PI/2;body.position.z=-R*.08;body.updateMatrix();
+  var face=addStatic(new THREE.Mesh(new THREE.CircleGeometry(R*.97,72),
+    new THREE.MeshStandardMaterial({map:faceTexture(),roughness:.65,metalness:.1})));
+  face.position.z=.01;face.updateMatrix();
+  var bezel=addStatic(new THREE.Mesh(new THREE.TorusGeometry(R*.99,R*.028,16,96),
+    new THREE.MeshStandardMaterial({color:srgb(0x3a4030),roughness:.3,metalness:.85})));
+  bezel.position.z=R*.035;bezel.updateMatrix();
+  /* Faixa e ponteiro são "emissivos" por design: MeshBasicMaterial (sem luz,
+     o material mais barato da skill) entrega o mesmo lime chapado sem PBR. */
+  var stripe=addStatic(new THREE.Mesh(new THREE.TorusGeometry(R*1.015,R*.007,8,96),
+    new THREE.MeshBasicMaterial({color:srgb(LIME)})));
+  stripe.position.z=R*.01;stripe.updateMatrix();
 
   var needle=new THREE.Group();
   var nLen=R*.80;
   var blade=new THREE.Mesh(new THREE.BoxGeometry(R*.022,nLen,R*.018),
-    new THREE.MeshStandardMaterial({color:LIME,emissive:LIME,emissiveIntensity:.6,roughness:.3}));
+    new THREE.MeshBasicMaterial({color:srgb(LIME)}));
   blade.position.y=nLen/2-R*.08;needle.add(blade);
   var tail=new THREE.Mesh(new THREE.BoxGeometry(R*.035,R*.14,R*.018),
-    new THREE.MeshStandardMaterial({color:0xdfe6cf,roughness:.4,metalness:.4}));
+    new THREE.MeshStandardMaterial({color:srgb(0xdfe6cf),roughness:.4,metalness:.4}));
   tail.position.y=-R*.11;needle.add(tail);
   needle.position.z=R*.07;grp.add(needle);
-  var hub=new THREE.Mesh(new THREE.CylinderGeometry(R*.055,R*.065,R*.07,48),
-    new THREE.MeshStandardMaterial({color:0x22261b,roughness:.25,metalness:.9}));
-  hub.rotation.x=Math.PI/2;hub.position.z=R*.08;grp.add(hub);
-  var glass=new THREE.Mesh(new THREE.CircleGeometry(R*.96,96),
-    new THREE.MeshPhysicalMaterial({color:0xffffff,transparent:true,opacity:.05,roughness:.05}));
-  glass.position.z=R*.11;grp.add(glass);
+  var hub=addStatic(new THREE.Mesh(new THREE.CylinderGeometry(R*.055,R*.065,R*.07,36),
+    new THREE.MeshStandardMaterial({color:srgb(0x22261b),roughness:.25,metalness:.9})));
+  hub.rotation.x=Math.PI/2;hub.position.z=R*.08;hub.updateMatrix();
+  /* Vidro era MeshPhysicalMaterial (o mais caro) para opacity .05 sem
+     transmissão/clearcoat: Basic transparente + depthWrite:false faz o mesmo. */
+  var glass=addStatic(new THREE.Mesh(new THREE.CircleGeometry(R*.96,72),
+    new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.02,depthWrite:false})));
+  glass.position.z=R*.11;glass.updateMatrix();
 
-  function resize(){var w=stage.clientWidth,h=stage.clientHeight;
-    renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();}
+  /* Resize via ResizeObserver (pega mudança do container, não só da janela),
+     reaplicando teto de pixelRatio; rect do ponteiro em cache (sem layout
+     forçado a cada pointermove). */
+  var stageRect=null;
+  function resize(){
+    var w=stage.clientWidth,h=stage.clientHeight;
+    if(!w||!h)return;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+    renderer.setSize(w,h);
+    camera.aspect=w/h;camera.updateProjectionMatrix();
+    stageRect=stage.getBoundingClientRect();
+  }
+  if(window.ResizeObserver)new ResizeObserver(resize).observe(stage);
   addEventListener('resize',resize);resize();
 
   var tx=0,ty=0;
-  stage.addEventListener('pointermove',function(e){var r=stage.getBoundingClientRect();
-    tx=((e.clientX-r.left)/r.width-.5)*2;ty=((e.clientY-r.top)/r.height-.5)*2;});
-  stage.addEventListener('pointerleave',function(){tx=0;ty=0;});
+  stage.addEventListener('pointermove',function(e){
+    if(!stageRect)stageRect=stage.getBoundingClientRect();
+    tx=((e.clientX-stageRect.left)/stageRect.width-.5)*2;
+    ty=((e.clientY-stageRect.top)/stageRect.height-.5)*2;
+  },{passive:true});
+  stage.addEventListener('pointerleave',function(){tx=0;ty=0;},{passive:true});
+  addEventListener('scroll',function(){stageRect=null;},{passive:true});
 
   function smooth(a,b,x){x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x);}
-  // valor determinístico do loop de 9s (mesma curva p/ tela, prints e vídeo)
-  function boostAt(t){
-    var thr=0;
-    thr+=smooth(1.0,2.6,t);
-    thr-=0.35*smooth(3.4,3.8,t)*(1-smooth(4.0,4.6,t));
-    thr-=smooth(6.2,7.4,t);
-    thr=Math.max(0,Math.min(1,thr));
-    // spool: integra lag de primeira ordem a partir do alvo
-    var cur=-0.62,dt=1/240;
-    for(var s=0;s<t;s+=dt){
-      var th=0;th+=smooth(1.0,2.6,s);
-      th-=0.35*smooth(3.4,3.8,s)*(1-smooth(4.0,4.6,s));
-      th-=smooth(6.2,7.4,s);th=Math.max(0,Math.min(1,th));
-      cur+=((-0.62+th*2.25)-cur)*(1-Math.exp(-dt/0.55));
-    }
-    return cur+Math.sin(t*22)*0.008*(0.3+thr); // vibração sutil
+  function throttleAt(s){
+    var th=smooth(1.0,2.6,s)
+      -0.35*smooth(3.4,3.8,s)*(1-smooth(4.0,4.6,s))
+      -smooth(6.2,7.4,s);
+    return Math.max(0,Math.min(1,th));
   }
-  var el=document.getElementById('r-boost'),start=performance.now();
-  function draw(t,now){
+  /* O original reintegrava a curva desde t=0 a cada frame (até ~2.160 passos
+     × 60fps). Aqui a MESMA integração roda uma vez e vira tabela; por frame
+     é só interpolar. Curva idêntica, custo por frame ~zero. */
+  var LOOP=9,STEP=1/240,curve=new Float32Array(Math.round(LOOP/STEP)+1);
+  (function buildCurve(){
+    var cur=-0.62,k=1-Math.exp(-STEP/0.55);
+    for(var i=0;i<curve.length;i++){
+      curve[i]=cur;
+      cur+=((-0.62+throttleAt(i*STEP)*2.25)-cur)*k;
+    }
+  })();
+  function boostAt(t){
+    var x=(t%LOOP)/STEP,i=Math.floor(x),f=x-i;
+    var a=curve[i],b=curve[Math.min(i+1,curve.length-1)];
+    return a+(b-a)*f+Math.sin(t*22)*0.008*(0.3+throttleAt(t%LOOP));
+  }
+
+  var el=document.getElementById('r-boost'),lastText='';
+  /* readout localizado: en ponto decimal, demais vírgula */
+  var DECIMAL_SEP=(document.documentElement.lang||'').toLowerCase().indexOf('en')===0?'.':',';
+  function draw(t,dt,nowMs){
     var v=boostAt(t),f=Math.max(0,Math.min(1,(v-MIN)/(MAX-MIN)));
     needle.rotation.z=-(-135+270*f)*Math.PI/180;
-    el.textContent=v.toFixed(1).replace('.',',').replace('-','−');
-    grp.rotation.y+=((tx*.10)-grp.rotation.y)*.05;
-    grp.rotation.x+=((-ty*.07)-grp.rotation.x)*.05;
-    grp.position.y=Math.sin(now/1800)*.03;
+    var text=v.toFixed(1).replace('-','−');
+    if(DECIMAL_SEP===',')text=text.replace('.',',');
+    if(text!==lastText){el.textContent=text;lastText=text;} /* DOM só quando muda */
+    /* damping independente de fps (antes: .05/frame, mais rápido a 120Hz) */
+    var k=dt>0?1-Math.exp(-dt*3.1):1;
+    grp.rotation.y+=((tx*.10)-grp.rotation.y)*k;
+    grp.rotation.x+=((-ty*.07)-grp.rotation.x)*k;
+    grp.position.y=Math.sin(nowMs/1800)*.03;
     renderer.render(scene,camera);
   }
-  if(frozen!==null){draw(frozen%9,0);window.__ready=true;}
-  else{(function frame(now){requestAnimationFrame(frame);
-    draw(((now-start)/1000)%9,now);})(performance.now());}
-  window.__setTime=function(t){draw(t%9,t*1000);};
+
+  /* Loop: setAnimationLoop + Clock (delta da skill), pausa fora da tela
+     (IntersectionObserver) e com aba oculta; tempo acumulado não salta
+     ao voltar. prefers-reduced-motion: quadro estático no pico. */
+  var clock=new THREE.Clock(),animTime=0,running=false,visible=true;
+  function frame(){
+    var dt=Math.min(clock.getDelta(),0.05);
+    animTime+=dt;
+    draw(animTime%LOOP,dt,performance.now());
+  }
+  function setRunning(on){
+    if(on===running)return;
+    running=on;
+    if(on){clock.getDelta();renderer.setAnimationLoop(frame);}
+    else renderer.setAnimationLoop(null);
+  }
+  if(frozen!==null){draw(frozen%LOOP,0,0);window.__ready=true;}
+  else if(reduced){draw(5.8,0,0);window.__ready=true;}
+  else{
+    setRunning(true);
+    if(window.IntersectionObserver){
+      new IntersectionObserver(function(es){
+        visible=es[0].isIntersecting;
+        setRunning(visible&&!document.hidden);
+      },{threshold:0.05}).observe(stage);
+    }
+    document.addEventListener('visibilitychange',function(){
+      setRunning(visible&&!document.hidden);
+    });
+  }
+  window.__setTime=function(t){draw(t%LOOP,0,t*1000);};
+  window.__renderer=renderer; /* p/ medição no teste (info.render) */
+
+  /* Dispose completo ao sair (skill: geometria/material/textura/renderer) */
+  addEventListener('pagehide',function(){
+    setRunning(false);
+    scene.traverse(function(o){
+      if(o.geometry)o.geometry.dispose();
+      if(o.material){
+        (Array.isArray(o.material)?o.material:[o.material]).forEach(function(m){
+          if(m.map)m.map.dispose();
+          m.dispose();
+        });
+      }
+    });
+    renderer.dispose();
+  });
+  renderer.domElement.addEventListener('webglcontextlost',function(e){
+    e.preventDefault();setRunning(false);
+    el.textContent='—';
+  });
 })();
 </script>
 </body>
