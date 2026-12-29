@@ -276,6 +276,52 @@ footer{padding-block:120px 64px}
 <link rel="alternate" hreflang="it" href="https://frenchdiag.github.io/it/">
 <link rel="alternate" hreflang="de" href="https://frenchdiag.github.io/de/">
 <link rel="alternate" hreflang="x-default" href="https://frenchdiag.github.io/">
+<style>
+/* Híbrido Linear 2026-12-29: identidade glass/dock/lime mantida;
+   só hairlines, tracking, respiro e superfícies carvão do DESIGN.md Linear. */
+:root{
+  --color-rule:#23252a;
+  --color-muted:#8a8f98;
+  --tracking-display:-.045em;
+}
+h2{letter-spacing:-.03em}
+h3{letter-spacing:-.02em}
+.mast{letter-spacing:-.045em}
+section{padding-block:96px 0}
+.head{margin-bottom:64px}
+.engine{background:#0f1011;border:1px solid #23252a}
+.compat-box{background:#0f1011;border-color:#23252a}
+.compat-field select{background:#141516;border-color:#23252a}
+.compat-result{border-top-color:#23252a}
+.beta{background:#0f1011;border-block:1px solid #23252a}
+.beta-in{padding-block:96px}
+.figures{background:#0f1011;border:1px solid #23252a;border-radius:16px;overflow:hidden}
+.figure + .figure{border-left-color:#23252a}
+.gauge .face{fill:#0f1011;stroke:#23252a}
+.gauge .track{stroke:#141516}
+.gauge .hub{fill:#141516}
+.rows,.row,.faq,details,.foot-links{border-color:#23252a}
+footer{padding-block:96px 64px}
+@media (max-width:60rem){
+  section{padding-block:80px 0}
+  .beta-in{padding-block:80px}
+  .figure:nth-child(n+3){border-top-color:#23252a}
+}
+@media (max-width:40rem){
+  section{padding-block:72px 0}
+  .beta-in{padding-block:72px}
+  footer{padding-block:72px 48px}
+}
+</style>
+<style>
+/* gauge boost 3D minimalista no hero (prévia 2026-12-29): mesmo lugar/tamanho do SVG */
+.gauge3d{width:min(520px,100%);aspect-ratio:1/1;margin-inline:auto;position:relative;overflow:hidden}
+.gauge3d canvas{display:block;width:100%;height:100%}
+.gauge3d .readout{position:absolute;left:50%;bottom:11%;transform:translateX(-50%);text-align:center;pointer-events:none;font-variant-numeric:tabular-nums}
+.gauge3d .readout b{display:block;font-size:clamp(26px,3.2vw,36px);font-weight:700;letter-spacing:-.03em;color:var(--color-ink)}
+.gauge3d .readout small{color:var(--color-muted);font-size:11px;letter-spacing:.28em;font-weight:600}
+@media (max-width:60rem){.gauge3d{width:min(380px,100%)}}
+</style>
 </head>
 <body>
 
@@ -349,27 +395,9 @@ footer{padding-block:120px 64px}
       <div class="proof"><span><b>THP</b> Soll- vs. Ist-Ladedruck</span><span><b>HDi</b> FAP und Regeneration</span><span><b>AL4/AM6</b> Automatikgetriebe</span><span><b>100% offline</b></span></div>
     </div>
   </div>
-  <svg class="gauge" viewBox="0 0 240 240" aria-hidden="true">
-    <circle class="face" cx="120" cy="120" r="112" stroke-width="2"/>
-    <path class="track" d="M 41 175 A 96 96 0 1 1 199 175" stroke-width="13" stroke-linecap="round"/>
-    <path class="arc" pathLength="100" stroke-dasharray="0 100" d="M 41 175 A 96 96 0 1 1 199 175" stroke-width="13" stroke-linecap="round"/>
-    <g class="ticks" stroke-width="2.5" stroke-linecap="round">
-      <line x1="52" y1="168" x2="62" y2="160"/>
-      <line x1="45" y1="120" x2="58" y2="120"/>
-      <line x1="66" y1="74" x2="76" y2="82"/>
-      <line x1="120" y1="50" x2="120" y2="63"/>
-      <line x1="174" y1="74" x2="164" y2="82"/>
-      <line x1="195" y1="120" x2="182" y2="120"/>
-      <line x1="188" y1="168" x2="178" y2="160"/>
-    </g>
-    <g class="needle">
-      <line x1="120" y1="132" x2="120" y2="58" stroke-width="5" stroke-linecap="round"/>
-    </g>
-    <circle class="hub" cx="120" cy="120" r="11" stroke-width="3"/>
-    <text class="val" x="120" y="162" text-anchor="middle" font-size="26">-0,60</text>
-    <text x="120" y="182" text-anchor="middle" font-size="13">Turbo</text>
-    <text class="unit" x="120" y="200" text-anchor="middle" font-size="13">bar</text>
-  </svg>
+  <div class="gauge3d" id="gauge3d-stage" role="img" aria-label="Live-Ladedruckanzeige">
+    <div class="readout"><b id="r-boost">−0,6</b><small>BAR</small></div>
+  </div>
 </header>
 
 <div class="container">
@@ -638,24 +666,6 @@ document.querySelectorAll('.nav-in,.btn-primary').forEach(el=>{
 <script>
 (function(){
   var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  /* Manômetro vivo com ola: simula uma puxada de turbo em ciclo. */
-  var needle = document.querySelector('.gauge .needle');
-  var arc = document.querySelector('.gauge .arc');
-  var val = document.querySelector('.gauge .val');
-  if (needle && arc && val && typeof Ola === 'function') {
-    var boost = Ola(-0.6);
-    var fases = [-0.6, 0.2, 1.35, 1.5, 0.85, 1.45, 1.1, -0.6];
-    var i = 0;
-    if (!reduced) setInterval(function(){ i = (i + 1) % fases.length; boost.set(fases[i]); }, 1600);
-    (function frame(){
-      var b = boost.value;
-      var t = Math.max(0, Math.min(1, (b + 0.6) / 2.2));
-      needle.setAttribute('transform', 'rotate(' + (-125 + t * 250) + ' 120 120)');
-      arc.setAttribute('stroke-dasharray', (t * 100) + ' 100');
-      val.textContent = b.toFixed(2).replace('.', ',');
-      requestAnimationFrame(frame);
-    })();
-  }
   /* anime.js: entrada do hero, selos e contadores. Sem ele, o site segue igual. */
   window.addEventListener('load', function(){
     if (reduced || typeof anime === 'undefined') return;
@@ -714,5 +724,126 @@ document.querySelectorAll('.nav-in,.btn-primary').forEach(el=>{
   .lang-select{width:56px;max-width:56px}
 }
 </style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+  "use strict";
+  var LIME=0xcdea00, stage=document.getElementById('gauge3d-stage');
+  var params=new URLSearchParams(location.search);
+  var frozen=params.has('t')?parseFloat(params.get('t')):null;
+
+  var renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+  stage.appendChild(renderer.domElement);
+  var scene=new THREE.Scene();
+  var camera=new THREE.PerspectiveCamera(36,1,.1,100);
+  camera.position.set(0,.25,9.2); camera.lookAt(0,0,0);
+  scene.add(new THREE.AmbientLight(0xffffff,.6));
+  var key=new THREE.DirectionalLight(0xffffff,.85); key.position.set(4,6,8); scene.add(key);
+  var rim=new THREE.PointLight(LIME,.7,30); rim.position.set(-5,2,5); scene.add(rim);
+
+  var MIN=-1,MAX=2;
+  function faceTexture(){
+    var S=1024,c=document.createElement('canvas');c.width=c.height=S;
+    var x=c.getContext('2d'),cx=S/2,cy=S/2;
+    var g=x.createRadialGradient(cx,cy-120,60,cx,cy,512);
+    g.addColorStop(0,'#151a10');g.addColorStop(.7,'#0c0f09');g.addColorStop(1,'#060805');
+    x.fillStyle=g;x.beginPath();x.arc(cx,cy,510,0,Math.PI*2);x.fill();
+    function pt(f,r){var a=(-135+270*f)*Math.PI/180;return[cx+Math.sin(a)*r,cy-Math.cos(a)*r];}
+    // arco fino: vácuo cinza, pressão lime
+    function arc(f0,f1,style,w){x.strokeStyle=style;x.lineWidth=w;x.lineCap='round';x.beginPath();
+      for(var i=0;i<=60;i++){var p=pt(f0+(f1-f0)*i/60,452);i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]);}x.stroke();}
+    arc(0,1/3,'rgba(238,243,226,.18)',5);
+    arc(1/3,1,'rgba(205,234,0,.9)',5);
+    // ticks finos a cada 0,25; números só -1,0,1,2
+    x.textAlign='center';x.textBaseline='middle';
+    for(var k=0;k<=12;k++){
+      var v=MIN+k*.25,f=(v-MIN)/(MAX-MIN),major=(k%4===0);
+      var p1=pt(f,major?398:416),p2=pt(f,438);
+      x.strokeStyle=major?'rgba(242,245,236,.95)':'rgba(242,245,236,.32)';
+      x.lineWidth=major?5:3;x.lineCap='round';
+      x.beginPath();x.moveTo(p1[0],p1[1]);x.lineTo(p2[0],p2[1]);x.stroke();
+      if(major){var pl=pt(f,338);x.fillStyle='#f2f5ec';
+        x.font='600 84px Inter, system-ui, sans-serif';
+        x.fillText(v<0?'−1':String(v),pl[0],pl[1]);}
+    }
+    x.fillStyle='rgba(205,234,0,.95)';x.font='600 34px Inter, system-ui, sans-serif';
+    x.fillText('B O O S T',cx,cy+150);
+    var tex=new THREE.CanvasTexture(c);tex.anisotropy=8;return tex;
+  }
+
+  var R=2.6,grp=new THREE.Group();scene.add(grp);
+  var body=new THREE.Mesh(new THREE.CylinderGeometry(R,R*.98,R*.16,96),
+    new THREE.MeshStandardMaterial({color:0x11140d,roughness:.5,metalness:.5}));
+  body.rotation.x=Math.PI/2;body.position.z=-R*.08;grp.add(body);
+  var face=new THREE.Mesh(new THREE.CircleGeometry(R*.97,96),
+    new THREE.MeshStandardMaterial({map:faceTexture(),roughness:.65,metalness:.1}));
+  face.position.z=.01;grp.add(face);
+  var bezel=new THREE.Mesh(new THREE.TorusGeometry(R*.99,R*.028,20,128),
+    new THREE.MeshStandardMaterial({color:0x3a4030,roughness:.3,metalness:.85}));
+  bezel.position.z=R*.035;grp.add(bezel);
+  var stripe=new THREE.Mesh(new THREE.TorusGeometry(R*1.015,R*.007,10,128),
+    new THREE.MeshStandardMaterial({color:LIME,emissive:LIME,emissiveIntensity:.45,roughness:.4}));
+  stripe.position.z=R*.01;grp.add(stripe);
+
+  var needle=new THREE.Group();
+  var nLen=R*.80;
+  var blade=new THREE.Mesh(new THREE.BoxGeometry(R*.022,nLen,R*.018),
+    new THREE.MeshStandardMaterial({color:LIME,emissive:LIME,emissiveIntensity:.6,roughness:.3}));
+  blade.position.y=nLen/2-R*.08;needle.add(blade);
+  var tail=new THREE.Mesh(new THREE.BoxGeometry(R*.035,R*.14,R*.018),
+    new THREE.MeshStandardMaterial({color:0xdfe6cf,roughness:.4,metalness:.4}));
+  tail.position.y=-R*.11;needle.add(tail);
+  needle.position.z=R*.07;grp.add(needle);
+  var hub=new THREE.Mesh(new THREE.CylinderGeometry(R*.055,R*.065,R*.07,48),
+    new THREE.MeshStandardMaterial({color:0x22261b,roughness:.25,metalness:.9}));
+  hub.rotation.x=Math.PI/2;hub.position.z=R*.08;grp.add(hub);
+  var glass=new THREE.Mesh(new THREE.CircleGeometry(R*.96,96),
+    new THREE.MeshPhysicalMaterial({color:0xffffff,transparent:true,opacity:.05,roughness:.05}));
+  glass.position.z=R*.11;grp.add(glass);
+
+  function resize(){var w=stage.clientWidth,h=stage.clientHeight;
+    renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();}
+  addEventListener('resize',resize);resize();
+
+  var tx=0,ty=0;
+  stage.addEventListener('pointermove',function(e){var r=stage.getBoundingClientRect();
+    tx=((e.clientX-r.left)/r.width-.5)*2;ty=((e.clientY-r.top)/r.height-.5)*2;});
+  stage.addEventListener('pointerleave',function(){tx=0;ty=0;});
+
+  function smooth(a,b,x){x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x);}
+  // valor determinístico do loop de 9s (mesma curva p/ tela, prints e vídeo)
+  function boostAt(t){
+    var thr=0;
+    thr+=smooth(1.0,2.6,t);
+    thr-=0.35*smooth(3.4,3.8,t)*(1-smooth(4.0,4.6,t));
+    thr-=smooth(6.2,7.4,t);
+    thr=Math.max(0,Math.min(1,thr));
+    // spool: integra lag de primeira ordem a partir do alvo
+    var cur=-0.62,dt=1/240;
+    for(var s=0;s<t;s+=dt){
+      var th=0;th+=smooth(1.0,2.6,s);
+      th-=0.35*smooth(3.4,3.8,s)*(1-smooth(4.0,4.6,s));
+      th-=smooth(6.2,7.4,s);th=Math.max(0,Math.min(1,th));
+      cur+=((-0.62+th*2.25)-cur)*(1-Math.exp(-dt/0.55));
+    }
+    return cur+Math.sin(t*22)*0.008*(0.3+thr); // vibração sutil
+  }
+  var el=document.getElementById('r-boost'),start=performance.now();
+  function draw(t,now){
+    var v=boostAt(t),f=Math.max(0,Math.min(1,(v-MIN)/(MAX-MIN)));
+    needle.rotation.z=-(-135+270*f)*Math.PI/180;
+    el.textContent=v.toFixed(1).replace('.',',').replace('-','−');
+    grp.rotation.y+=((tx*.10)-grp.rotation.y)*.05;
+    grp.rotation.x+=((-ty*.07)-grp.rotation.x)*.05;
+    grp.position.y=Math.sin(now/1800)*.03;
+    renderer.render(scene,camera);
+  }
+  if(frozen!==null){draw(frozen%9,0);window.__ready=true;}
+  else{(function frame(now){requestAnimationFrame(frame);
+    draw(((now-start)/1000)%9,now);})(performance.now());}
+  window.__setTime=function(t){draw(t%9,t*1000);};
+})();
+</script>
 </body>
 </html>
