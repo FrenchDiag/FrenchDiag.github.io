@@ -13,7 +13,7 @@
 <style>
 /* Hallmark · shape: Long Document · genre: atmospheric · theme: brand · redesign: full
  * paper: oklch(13% 0.012 130) · accent: oklch(84% 0.19 118) · display: Archivo · body: Archivo · nav: floating pill · footer: mast · signature: o documento em linhas de índice, mesmo sistema da página inicial
- * axes: dark/Archivo/lime · posture: Restrained · contrast: pass · copy: verbatim (texto jurídico sem alteração) · v2.0.0 */
+ * axes: dark/Archivo/lime · posture: Restrained · contrast: pass · copy: updated privacy disclosures · v2.0.0 */
 /* Hallmark · pre-emit critique: P5 H4 E4 S5 R5 V4 · weakest: H, documento jurídico pede sobriedade; hierarquia vem das linhas e dos títulos grandes */
 :root{
   --space-3xs:2px;--space-2xs:4px;--space-xs:8px;--space-sm:12px;--space-md:16px;--space-lg:24px;--space-xl:40px;--space-2xl:64px;--space-3xl:96px;--space-4xl:144px;
@@ -179,7 +179,7 @@ footer{padding-block:var(--section-gap-s) var(--space-2xl)}
 
 <header class="doc-head container">
   <h1>Datenschutzerklärung</h1>
-  <p class="updated">Zuletzt aktualisiert: 11. Dezember 2026</p>
+  <p class="updated">Zuletzt aktualisiert: 31. Dezember 2026</p>
 </header>
 
 <main class="container">
@@ -187,7 +187,7 @@ footer{padding-block:var(--section-gap-s) var(--space-2xl)}
     <section class="doc-row">
       <h2>Zusammenfassung</h2>
       <div class="doc-body">
-<p><strong>FrenchDiag</strong> ist eine OBD2-Diagnose-App für Fahrzeuge von Peugeot, Citroën und DS. Sie funktioniert <strong>offline</strong>, <strong>erfordert kein Konto</strong>, <strong>zeigt keine Werbung</strong> und <strong>erhebt oder sendet keine personenbezogenen Daten an Server</strong>. Die Informationen Ihres Fahrzeugs bleiben auf Ihrem eigenen Gerät.</p>
+<p><strong>FrenchDiag</strong> ist eine OBD2-Diagnose-App für Fahrzeuge von Peugeot, Citroën und DS. Fahrzeugmesswerte werden lokal verarbeitet, ohne eigenes App-Konto und ohne Werbung. Einige Funktionen nutzen externe Dienste, wie unten erläutert.</p>
       </div>
     </section>
     <section class="doc-row">
@@ -195,11 +195,14 @@ footer{padding-block:var(--section-gap-s) var(--space-2xl)}
       <div class="doc-body">
 <ul>
       <li><strong>Fahrzeugdaten:</strong> Motor- und Getriebeparameter (Drehzahl, Drücke, Temperaturen, Fehlercodes usw.), die vom verbundenen OBD2-Scanner gelesen werden. Diese Daten werden auf dem Bildschirm angezeigt und, wenn Sie eine Sitzung aufzeichnen, in Dateien auf Ihrem Gerät gespeichert.</li>
-      <li><strong>Standort (GPS):</strong> optional und standardmäßig deaktiviert. Er wird nur verwendet, wenn Sie beim Start einer Fahrt „Route mit GPS aufzeichnen“ aktivieren, um die Strecke auf der Karte zu zeichnen. Die Aufzeichnung wird lokal gespeichert und verlässt das Gerät nur, wenn Sie die Datei exportieren oder teilen. Beim Anzeigen der Karte lädt die App Kartenkacheln von OpenStreetMap-Servern herunter, wie jede Online-Karte.</li>
+      <li><strong>Standort (GPS):</strong> optional und standardmäßig deaktiviert. Er wird nur verwendet, wenn Sie beim Start einer Fahrt „Route mit GPS aufzeichnen“ aktivieren, um die Strecke auf der Karte zu zeichnen. Die Route wird lokal gespeichert. Wenn Sie die Online-Karte aktivieren, fordert die App Kartenkacheln von OpenStreetMap an; diese Anfragen geben den angezeigten Bereich preis und können Ihre IP-Adresse enthalten. Das Exportieren oder Teilen der Route ist freiwillig.</li>
       <li><strong>Dateien, die Sie erstellen:</strong> CSV-Logs, Berichte und Layout-Sicherungen werden auf Ihrem Gerät erstellt. Die Sicherung auf Google Drive erfolgt nur, wenn Sie sich selbst dafür entscheiden, mit Ihrem Konto.</li>
       <li><strong>Einstellungen:</strong> Armaturenbrett-Einstellungen, der gespeicherte Scanner und App-Einstellungen werden lokal gespeichert.</li>
+          <li><strong>Pro-Käufe:</strong> Google Play verarbeitet Zahlungen, Code-Einlösungen und die Wiederherstellung von Lizenzen. Die App prüft den Kaufstatus und erhält keine vollständigen Kartendaten.</li>
+      <li><strong>Sprachwarnungen:</strong> Der Warntext, der Fahrzeugmesswerte enthalten kann, wird an die Android-Sprachausgabe übergeben. Nutzt die ausgewählte Stimme das Netzwerk, kann der Dienst den Text extern verarbeiten. Sie können Sprachwarnungen deaktivieren oder in den Android-Einstellungen eine Offline-Stimme wählen.</li>
+      <li><strong>Support:</strong> Wenn Sie den Versand eines Logs anfordern, können Sie den Anhang vor dem Versand über Ihre E-Mail-App prüfen. Er kann App-Version, Gerät, Profil, Protokoll, Fehler, Messwerte und vom Steuergerät gelieferte Fahrzeugidentifikationen enthalten.</li>
     </ul>
-    <p>FrenchDiag erhebt <strong>keine</strong> Namen, E-Mail-Adressen, Telefonnummern, Kontakte, Fotos oder sonstige personenbezogene Identifikationsdaten und verwendet keine Nutzungsanalyse- (Analytics) oder Werbewerkzeuge.</p>
+    <p>FrenchDiag verwendet keine Werbung oder eigenen Nutzungsanalyse-Werkzeuge und erfordert keine eigene Registrierung. Von Ihnen geteilte Daten und die beschriebenen externen Funktionen sind Ausnahmen von der lokalen Speicherung.</p>
       </div>
     </section>
     <section class="doc-row">
@@ -208,7 +211,7 @@ footer{padding-block:var(--section-gap-s) var(--space-2xl)}
 <ul>
       <li><strong>Bluetooth:</strong> Verbindung zum Bluetooth-OBD2-Scanner.</li>
       <li><strong>Standort:</strong> Aufzeichnung der GPS-Route bei Fahrten, nur wenn Sie diese Option aktivieren. Der Bluetooth-Scanner wird aus bereits gekoppelten Geräten ausgewählt und verwendet keinen Standort.</li>
-      <li><strong>Netzwerk/WLAN:</strong> Verbindung zu WLAN-OBD2-Scannern und, nur auf Ihren Wunsch, Senden der Layout-Sicherung an Ihr Google Drive.</li>
+      <li><strong>Netzwerk/WLAN:</strong> Verbindung zu WLAN-OBD2-Scannern und Nutzung der in dieser Erklärung beschriebenen Online-Dienste.</li>
       <li><strong>Benachrichtigungen und Vibration:</strong> Parameteralarme (zum Beispiel hohe Temperatur) und Verbindungshinweise.</li>
       <li><strong>Vordergrunddienst:</strong> Fahrzeugmessung bei ausgeschaltetem Bildschirm oder mit Android Auto aktiv halten.</li>
     </ul>
@@ -217,13 +220,13 @@ footer{padding-block:var(--section-gap-s) var(--space-2xl)}
     <section class="doc-row">
       <h2>Weitergabe</h2>
       <div class="doc-body">
-<p>Keine Daten werden von der App verkauft oder an Dritte weitergegeben. Exportierte Dateien (CSV, Berichte, Sicherungen) werden nur dorthin gesendet, wohin <strong>Sie</strong> sie senden, über die Freigabefunktionen von Android.</p>
+<p>FrenchDiag verkauft Ihre Daten nicht. Die beschriebenen externen Dienste erhalten die für ihre Funktionen nötigen Informationen: Google Play, OpenStreetMap, Sprachausgabe, Google Drive oder ein von Ihnen gewählter Empfänger. Siehe die <a href="https://policies.google.com/privacy">Datenschutzerklärung von Google</a> und die <a href="https://osmfoundation.org/wiki/Privacy_Policy">Datenschutzerklärung von OpenStreetMap</a>. Die Website nutzt GitHub Pages und Google Fonts; diese Dienste können technische Zugriffsdaten erhalten. Dateien und Logs werden nur durch Ihre Aktion versandt.</p>
       </div>
     </section>
     <section class="doc-row">
       <h2>Löschung der Daten</h2>
       <div class="doc-body">
-<p>Da alles auf Ihrem Gerät bleibt, löschen Sie die Daten, indem Sie die App deinstallieren oder ihre Daten in den Android-Einstellungen löschen. Exportierte Dateien können dort gelöscht werden, wo Sie sie gespeichert haben.</p>
+<p>Lokale Daten bleiben auf Ihrem Gerät, bis Sie sie löschen, die App-Daten löschen oder die App deinstallieren. Exportierte Dateien und Sicherungen können am Speicherort gelöscht werden. Google Play speichert Käufe und Lizenzen nach seinen Regeln. Für Auskunft oder Löschung an den Support gesendeter Daten nutzen Sie den unten genannten Kontakt; gesetzlich erforderliche Daten können für die geltende Dauer aufbewahrt werden. Vermeiden Sie unnötige Daten in Logs.</p>
       </div>
     </section>
     <section class="doc-row">
