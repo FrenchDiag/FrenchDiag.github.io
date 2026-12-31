@@ -13,7 +13,7 @@
 <style>
 /* Hallmark · shape: Long Document · genre: atmospheric · theme: brand · redesign: full
  * paper: oklch(13% 0.012 130) · accent: oklch(84% 0.19 118) · display: Archivo · body: Archivo · nav: floating pill · footer: mast · signature: o documento em linhas de índice, mesmo sistema da página inicial
- * axes: dark/Archivo/lime · posture: Restrained · contrast: pass · copy: verbatim (texto jurídico sem alteração) · v2.0.0 */
+ * axes: dark/Archivo/lime · posture: Restrained · contrast: pass · copy: updated privacy disclosures · v2.0.0 */
 /* Hallmark · pre-emit critique: P5 H4 E4 S5 R5 V4 · weakest: H, documento jurídico pede sobriedade; hierarquia vem das linhas e dos títulos grandes */
 :root{
   --space-3xs:2px;--space-2xs:4px;--space-xs:8px;--space-sm:12px;--space-md:16px;--space-lg:24px;--space-xl:40px;--space-2xl:64px;--space-3xl:96px;--space-4xl:144px;
@@ -179,7 +179,7 @@ footer{padding-block:var(--section-gap-s) var(--space-2xl)}
 
 <header class="doc-head container">
   <h1>Privacy Policy</h1>
-  <p class="updated">Last updated: December 11, 2026</p>
+  <p class="updated">Last updated: December 31, 2026</p>
 </header>
 
 <main class="container">
@@ -187,7 +187,7 @@ footer{padding-block:var(--section-gap-s) var(--space-2xl)}
     <section class="doc-row">
       <h2>Summary</h2>
       <div class="doc-body">
-<p><strong>FrenchDiag</strong> is an OBD2 diagnostics app for Peugeot, Citroën and DS vehicles. It works <strong>offline</strong>, <strong>requires no account</strong>, <strong>shows no ads</strong> and <strong>does not collect or send your personal data to servers</strong>. Your vehicle information stays on your own device.</p>
+<p><strong>FrenchDiag</strong> is an OBD2 diagnostics app for Peugeot, Citroën and DS vehicles. Vehicle readings work locally, without a separate app account or ads. Some features use external services as explained below.</p>
       </div>
     </section>
     <section class="doc-row">
@@ -195,11 +195,14 @@ footer{padding-block:var(--section-gap-s) var(--space-2xl)}
       <div class="doc-body">
 <ul>
       <li><strong>Vehicle data:</strong> engine and gearbox parameters (engine speed, pressures, temperatures, fault codes, etc.) read from the connected OBD2 scanner. This data is shown on screen and, when you record a session, saved to files on your device.</li>
-      <li><strong>Location (GPS):</strong> optional and off by default. It is only used if you enable “Record route with GPS” when starting a trip, to draw the route on the map. The record is saved locally and only leaves the device if you export or share the file. When displaying the map, the app downloads map tiles from OpenStreetMap servers, like any online map.</li>
+      <li><strong>Location (GPS):</strong> optional and off by default. It is only used if you enable “Record route with GPS” when starting a trip, to draw the route on the map. The route is stored locally. If you enable online maps, the app requests tiles from OpenStreetMap; these requests reveal the displayed area and may include your IP address. Exporting or sharing the route is optional.</li>
       <li><strong>Files you create:</strong> CSV logs, reports and layout backups are generated on your device. Backup to Google Drive only happens when you choose to do it yourself, using your account.</li>
       <li><strong>Preferences:</strong> dashboard settings, the saved scanner and app settings are stored locally.</li>
+          <li><strong>Pro purchases:</strong> Google Play handles payments, code redemption and license restoration. The app checks purchase status and does not receive full card details.</li>
+      <li><strong>Voice alerts:</strong> alert text, which may include vehicle readings, is passed to Android’s text-to-speech engine. If the selected voice uses a network connection, the engine may process the text externally. You can disable voice alerts or choose an offline voice in Android settings.</li>
+      <li><strong>Support:</strong> when you request to send a log, you can review the attachment before sending it using your email app. It may include the app version, device, profile, protocol, errors, readings and vehicle identification returned by the ECU.</li>
     </ul>
-    <p>FrenchDiag does <strong>not</strong> collect your name, email, phone number, contacts, photos or any personally identifying data, and does not use usage analytics or advertising tools.</p>
+    <p>FrenchDiag uses no advertising or its own usage analytics tools and requires no separate registration. Data you choose to share and the external features described above are exceptions to local storage.</p>
       </div>
     </section>
     <section class="doc-row">
@@ -208,7 +211,7 @@ footer{padding-block:var(--section-gap-s) var(--space-2xl)}
 <ul>
       <li><strong>Bluetooth:</strong> to connect to the Bluetooth OBD2 scanner.</li>
       <li><strong>Location:</strong> to record the GPS route on trips, only when you enable that option. The Bluetooth scanner is chosen from already paired devices and does not use location.</li>
-      <li><strong>Network/Wi-Fi:</strong> to connect to Wi-Fi OBD2 scanners and, only when you ask, to send the layout backup to your Google Drive.</li>
+      <li><strong>Network/Wi-Fi:</strong> to connect to Wi-Fi OBD2 scanners and use the online services described in this policy.</li>
       <li><strong>Notifications and vibration:</strong> parameter alarms (for example, high temperature) and connection alerts.</li>
       <li><strong>Foreground service:</strong> to keep vehicle readings active with the screen off or with Android Auto.</li>
     </ul>
@@ -217,13 +220,13 @@ footer{padding-block:var(--section-gap-s) var(--space-2xl)}
     <section class="doc-row">
       <h2>Sharing</h2>
       <div class="doc-body">
-<p>No data is sold or shared with third parties by the app. Exported files (CSV, reports, backups) are only sent where <strong>you</strong> choose, using Android sharing features.</p>
+<p>FrenchDiag does not sell your data. The external services described above receive information needed for their respective features: Google Play, OpenStreetMap, the speech engine, Google Drive or a recipient you choose to share with. See <a href="https://policies.google.com/privacy">Google’s privacy policy</a> and the <a href="https://osmfoundation.org/wiki/Privacy_Policy">OpenStreetMap privacy policy</a>. The website uses GitHub Pages hosting and Google Fonts; these services may receive technical access data. Sending files and logs requires your action.</p>
       </div>
     </section>
     <section class="doc-row">
       <h2>Deleting your data</h2>
       <div class="doc-body">
-<p>Since everything stays on your device, you delete the data by uninstalling the app or clearing its data in Android settings. Exported files can be deleted wherever you saved them.</p>
+<p>Local data remains on your device until you delete it, clear app data or uninstall the app. Exported files and backups can be deleted where they were saved. Google Play retains purchase and license information under its rules. To request information or deletion of data sent to support, use the contact below; legally required records may be retained for the applicable period. Avoid including unnecessary data in logs.</p>
       </div>
     </section>
     <section class="doc-row">
