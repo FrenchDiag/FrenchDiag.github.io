@@ -13,7 +13,7 @@
 <style>
 /* Hallmark · shape: Long Document · genre: atmospheric · theme: brand · redesign: full
  * paper: oklch(13% 0.012 130) · accent: oklch(84% 0.19 118) · display: Archivo · body: Archivo · nav: floating pill · footer: mast · signature: o documento em linhas de índice, mesmo sistema da página inicial
- * axes: dark/Archivo/lime · posture: Restrained · contrast: pass · copy: verbatim (texto jurídico sem alteração) · v2.0.0 */
+ * axes: dark/Archivo/lime · posture: Restrained · contrast: pass · copy: updated privacy disclosures · v2.0.0 */
 /* Hallmark · pre-emit critique: P5 H4 E4 S5 R5 V4 · weakest: H, documento jurídico pede sobriedade; hierarquia vem das linhas e dos títulos grandes */
 :root{
   --space-3xs:2px;--space-2xs:4px;--space-xs:8px;--space-sm:12px;--space-md:16px;--space-lg:24px;--space-xl:40px;--space-2xl:64px;--space-3xl:96px;--space-4xl:144px;
@@ -179,7 +179,7 @@ footer{padding-block:var(--section-gap-s) var(--space-2xl)}
 
 <header class="doc-head container">
   <h1>Politique de confidentialité</h1>
-  <p class="updated">Dernière mise à jour : 11 décembre 2026</p>
+  <p class="updated">Dernière mise à jour : 31 décembre 2026</p>
 </header>
 
 <main class="container">
@@ -187,7 +187,7 @@ footer{padding-block:var(--section-gap-s) var(--space-2xl)}
     <section class="doc-row">
       <h2>Résumé</h2>
       <div class="doc-body">
-<p><strong>FrenchDiag</strong> est une application de diagnostic OBD2 pour véhicules Peugeot, Citroën et DS. Elle fonctionne <strong>hors ligne</strong>, <strong>ne requiert aucun compte</strong>, <strong>n’affiche aucune publicité</strong> et <strong>ne collecte ni n’envoie vos données personnelles à des serveurs</strong>. Les informations de votre véhicule restent sur votre propre appareil.</p>
+<p><strong>FrenchDiag</strong> est une application de diagnostic OBD2 pour véhicules Peugeot, Citroën et DS. Les relevés du véhicule fonctionnent localement, sans compte propre ni publicité. Certaines fonctionnalités utilisent des services externes, décrits ci-dessous.</p>
       </div>
     </section>
     <section class="doc-row">
@@ -195,11 +195,14 @@ footer{padding-block:var(--section-gap-s) var(--space-2xl)}
       <div class="doc-body">
 <ul>
       <li><strong>Données du véhicule :</strong> paramètres du moteur et de la boîte (régime, pressions, températures, codes défaut, etc.) lus depuis le scanner OBD2 connecté. Ces données sont affichées à l’écran et, lorsque vous enregistrez une session, sauvegardées dans des fichiers sur votre appareil.</li>
-      <li><strong>Localisation (GPS) :</strong> facultative et désactivée par défaut. Elle n’est utilisée que si vous activez « Enregistrer le parcours GPS » au début d’un trajet, pour tracer l’itinéraire sur la carte. L’enregistrement est conservé localement et ne quitte l’appareil que si vous exportez ou partagez le fichier. Lors de l’affichage de la carte, l’application télécharge les tuiles cartographiques depuis les serveurs OpenStreetMap, comme toute carte en ligne.</li>
+      <li><strong>Localisation (GPS) :</strong> facultative et désactivée par défaut. Elle n’est utilisée que si vous activez « Enregistrer le parcours GPS » au début d’un trajet, pour tracer l’itinéraire sur la carte. Le trajet est stocké localement. Si vous activez la carte en ligne, l’application demande des tuiles à OpenStreetMap ; ces requêtes révèlent la zone affichée et peuvent inclure votre adresse IP. L’exportation ou le partage du trajet est facultatif.</li>
       <li><strong>Fichiers que vous créez :</strong> les logs CSV, rapports et sauvegardes de disposition sont générés sur votre appareil. La sauvegarde vers Google Drive n’a lieu que lorsque vous choisissez vous-même de la faire, avec votre compte.</li>
       <li><strong>Préférences :</strong> les réglages du tableau de bord, le scanner enregistré et les paramètres de l’application sont conservés localement.</li>
+          <li><strong>Achats Pro :</strong> Google Play gère les paiements, l’utilisation de codes et la restauration de licence. L’application vérifie l’état de l’achat et ne reçoit pas les données complètes de carte bancaire.</li>
+      <li><strong>Alertes vocales :</strong> le texte de l’alerte, pouvant inclure des relevés du véhicule, est transmis au moteur de synthèse vocale Android. Si la voix choisie utilise le réseau, ce moteur peut traiter le texte à distance. Vous pouvez désactiver les alertes vocales ou choisir une voix hors ligne dans les paramètres Android.</li>
+      <li><strong>Assistance :</strong> lorsque vous demandez l’envoi d’un journal, vous pouvez vérifier la pièce jointe avant de l’envoyer via votre application de messagerie. Elle peut contenir la version, l’appareil, le profil, le protocole, les erreurs, les relevés et l’identification du véhicule renvoyée par le calculateur.</li>
     </ul>
-    <p>FrenchDiag ne collecte <strong>pas</strong> votre nom, votre e-mail, votre téléphone, vos contacts, vos photos ni aucune donnée d’identification personnelle, et n’utilise aucun outil d’analyse d’usage (analytics) ni de publicité.</p>
+    <p>FrenchDiag n’utilise ni publicité ni outil propre d’analyse d’usage et n’exige pas d’inscription propre. Les données que vous partagez et les services externes décrits ci-dessus constituent des exceptions au stockage local.</p>
       </div>
     </section>
     <section class="doc-row">
@@ -208,7 +211,7 @@ footer{padding-block:var(--section-gap-s) var(--space-2xl)}
 <ul>
       <li><strong>Bluetooth :</strong> se connecter au scanner OBD2 Bluetooth.</li>
       <li><strong>Localisation :</strong> enregistrer le parcours GPS lors des trajets, uniquement lorsque vous activez cette option. Le scanner Bluetooth est choisi parmi les appareils déjà appairés et n’utilise pas la localisation.</li>
-      <li><strong>Réseau/Wi-Fi :</strong> se connecter aux scanners OBD2 Wi-Fi et, uniquement à votre demande, envoyer la sauvegarde de disposition vers votre Google Drive.</li>
+      <li><strong>Réseau/Wi-Fi :</strong> pour connecter les scanners OBD2 Wi-Fi et utiliser les services en ligne décrits dans cette politique.</li>
       <li><strong>Notifications et vibration :</strong> alarmes de paramètres (par exemple, température élevée) et alertes de connexion.</li>
       <li><strong>Service au premier plan :</strong> maintenir la lecture du véhicule active écran éteint ou avec Android Auto.</li>
     </ul>
@@ -217,13 +220,13 @@ footer{padding-block:var(--section-gap-s) var(--space-2xl)}
     <section class="doc-row">
       <h2>Partage</h2>
       <div class="doc-body">
-<p>Aucune donnée n’est vendue ni partagée avec des tiers par l’application. Les fichiers exportés (CSV, rapports, sauvegardes) ne sont envoyés que là où <strong>vous</strong> le choisissez, via les fonctions de partage d’Android.</p>
+<p>FrenchDiag ne vend pas vos données. Les services externes décrits reçoivent les informations nécessaires à leurs fonctions : Google Play, OpenStreetMap, moteur vocal, Google Drive ou destinataire de votre choix. Consultez la <a href="https://policies.google.com/privacy">politique de Google</a> et la <a href="https://osmfoundation.org/wiki/Privacy_Policy">politique d’OpenStreetMap</a>. Le site utilise GitHub Pages et Google Fonts ; ces services peuvent recevoir des données techniques de connexion. L’envoi de fichiers et de journaux dépend de votre action.</p>
       </div>
     </section>
     <section class="doc-row">
       <h2>Suppression des données</h2>
       <div class="doc-body">
-<p>Comme tout reste sur votre appareil, vous supprimez les données en désinstallant l’application ou en effaçant ses données dans les paramètres Android. Les fichiers exportés peuvent être supprimés là où vous les avez enregistrés.</p>
+<p>Les données locales restent sur votre appareil jusqu’à leur suppression, l’effacement des données de l’application ou sa désinstallation. Les fichiers exportés et sauvegardes peuvent être supprimés à leur emplacement. Google Play conserve les achats et licences selon ses règles. Pour demander des informations ou la suppression de données envoyées à l’assistance, utilisez le contact ci-dessous ; les données légalement requises peuvent être conservées pendant la durée applicable. Évitez les données inutiles dans les journaux.</p>
       </div>
     </section>
     <section class="doc-row">
