@@ -141,6 +141,20 @@ footer{padding-block:var(--section-gap-s) var(--space-2xl)}
 <link rel="alternate" hreflang="it" href="https://frenchdiag.github.io/it/privacidade.html">
 <link rel="alternate" hreflang="de" href="https://frenchdiag.github.io/de/privacidade.html">
 <link rel="alternate" hreflang="x-default" href="https://frenchdiag.github.io/privacidade.html">
+<style>
+/* dock superior mobile: seletor compacto, nada cortado (2026-12-31) */
+@media (max-width:40rem){
+  .nav-in{gap:6px;padding-inline:10px;overflow:hidden}
+  .brand-logo{width:32px;height:32px}
+  .nav-links{margin-left:auto;gap:2px;min-width:0}
+  .nav-links a{padding-inline:8px;font-size:13px;white-space:nowrap}
+  .lang-select{flex:none;width:58px;max-width:58px;padding:8px 18px 8px 10px;font-size:13px;background-position:right 7px center}
+}
+@media (max-width:23rem){
+  .nav-links a{padding-inline:6px;font-size:12px}.brand-logo{width:28px;height:28px}
+  .lang-select{width:56px;max-width:56px}
+}
+</style>
 </head>
 <body>
 
@@ -173,7 +187,7 @@ footer{padding-block:var(--section-gap-s) var(--space-2xl)}
       <a href="/privacidade.html" aria-current="page">Privacidade</a>
       <a class="nav-cta" href="/#beta">Testar o beta</a>
     </div>
-    <select class="lang-select" aria-label="Idioma" onchange="try{localStorage.setItem('fd-lang',this.options[this.selectedIndex].dataset.lang)}catch(e){}location.href=this.value"><option value="/privacidade.html" data-lang="pt" selected>PT · Português</option><option value="/en/privacidade.html" data-lang="en">EN · English</option><option value="/es/privacidade.html" data-lang="es">ES · Español</option><option value="/fr/privacidade.html" data-lang="fr">FR · Français</option><option value="/it/privacidade.html" data-lang="it">IT · Italiano</option><option value="/de/privacidade.html" data-lang="de">DE · Deutsch</option></select>
+    <select class="lang-select" aria-label="Idioma" onchange="try{localStorage.setItem('fd-lang',this.options[this.selectedIndex].dataset.lang)}catch(e){}location.href=this.value"><option value="/privacidade.html" data-lang="pt" selected>PT</option><option value="/en/privacidade.html" data-lang="en">EN</option><option value="/es/privacidade.html" data-lang="es">ES</option><option value="/fr/privacidade.html" data-lang="fr">FR</option><option value="/it/privacidade.html" data-lang="it">IT</option><option value="/de/privacidade.html" data-lang="de">DE</option></select>
   </div>
 </nav>
 
