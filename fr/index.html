@@ -346,8 +346,48 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
 @media (prefers-reduced-motion:reduce){body::before{animation:none}}
 @media (prefers-reduced-transparency:reduce){.nav-in{background:rgba(20,22,26,.95);backdrop-filter:none;-webkit-backdrop-filter:none}}
 </style>
+
+<style>
+/* === modern-web-guidance 2027-01-01 — só melhorias progressivas ===
+   Sem suporte no navegador, vale o comportamento anterior (fallback). */
+@view-transition{navigation:auto}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.28s;animation-timing-function:cubic-bezier(.16,1,.3,1)}
+/* barra de progresso de leitura: scroll-driven, sem JS */
+.fd-progress{position:fixed;inset:0 auto auto 0;height:3px;width:100%;z-index:400;transform-origin:0 50%;transform:scaleX(0);background:var(--color-accent);pointer-events:none}
+@supports (animation-timeline:scroll()){
+  .fd-progress{animation:fd-progress linear both;animation-timeline:scroll(root block)}
+  @keyframes fd-progress{to{transform:scaleX(1)}}
+  /* reveal ao rolar nativo: dispensa IntersectionObserver onde houver suporte */
+  .js .reveal{transition:none;animation:fd-reveal linear both;animation-timeline:view();animation-range:entry 0% entry 55%}
+  @keyframes fd-reveal{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+}
+/* FAQ abre/fecha suave (details animável) */
+:root{interpolate-size:allow-keywords}
+details::details-content{block-size:0;overflow:clip;transition:block-size .32s cubic-bezier(.16,1,.3,1),content-visibility .32s allow-discrete}
+details[open]::details-content{block-size:auto}
+/* seções fora da tela não custam render até chegar perto */
+#faq,footer{content-visibility:auto;contain-intrinsic-size:auto 720px}
+/* container queries: cards respondem ao espaço real, não só à janela */
+section.container{container-type:inline-size}
+@container (max-width:56rem){.engines{grid-template-columns:minmax(0,1fr)}}
+@container (max-width:34rem){.figures{grid-template-columns:minmax(0,1fr)}.figure + .figure{border-left:none;border-top:1px solid #23252a}}
+/* seletor de idioma dimensiona pelo conteúdo */
+.lang-select{field-sizing:content}
+/* modo alto contraste do sistema */
+@media (forced-colors:active){.fd-progress{background:Highlight}.btn-primary,.proof span,.live-pill{border:1px solid ButtonText}}
+@media (prefers-reduced-motion:reduce){
+  ::view-transition-old(root),::view-transition-new(root){animation:none}
+  .fd-progress{display:none}
+  .js .reveal{animation:none;opacity:1;transform:none}
+  details::details-content{transition:none}
+}
+</style>
+<script type="speculationrules">
+{"prerender":[{"where":{"href_matches":"/fr/privacidade.html"},"eagerness":"moderate"}],"prefetch":[{"where":{"href_matches":"/logs.html"},"eagerness":"moderate"}]}
+</script>
 </head>
 <body>
+<div class="fd-progress" aria-hidden="true"></div>
 
 <nav class="nav container" aria-label="Principal">
   <div class="nav-in">
