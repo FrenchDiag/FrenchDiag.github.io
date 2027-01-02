@@ -120,4 +120,64 @@
     <xhtml:link rel="alternate" hreflang="de" href="https://frenchdiag.github.io/de/privacidade.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://frenchdiag.github.io/privacidade.html"/>
   </url>
+  <url>
+    <loc>https://frenchdiag.github.io/logs.html</loc>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://frenchdiag.github.io/logs.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://frenchdiag.github.io/en/logs.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://frenchdiag.github.io/es/logs.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://frenchdiag.github.io/fr/logs.html"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://frenchdiag.github.io/it/logs.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://frenchdiag.github.io/de/logs.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://frenchdiag.github.io/logs.html"/>
+  </url>
+  <url>
+    <loc>https://frenchdiag.github.io/en/logs.html</loc>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://frenchdiag.github.io/logs.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://frenchdiag.github.io/en/logs.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://frenchdiag.github.io/es/logs.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://frenchdiag.github.io/fr/logs.html"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://frenchdiag.github.io/it/logs.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://frenchdiag.github.io/de/logs.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://frenchdiag.github.io/logs.html"/>
+  </url>
+  <url>
+    <loc>https://frenchdiag.github.io/es/logs.html</loc>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://frenchdiag.github.io/logs.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://frenchdiag.github.io/en/logs.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://frenchdiag.github.io/es/logs.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://frenchdiag.github.io/fr/logs.html"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://frenchdiag.github.io/it/logs.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://frenchdiag.github.io/de/logs.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://frenchdiag.github.io/logs.html"/>
+  </url>
+  <url>
+    <loc>https://frenchdiag.github.io/fr/logs.html</loc>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://frenchdiag.github.io/logs.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://frenchdiag.github.io/en/logs.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://frenchdiag.github.io/es/logs.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://frenchdiag.github.io/fr/logs.html"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://frenchdiag.github.io/it/logs.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://frenchdiag.github.io/de/logs.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://frenchdiag.github.io/logs.html"/>
+  </url>
+  <url>
+    <loc>https://frenchdiag.github.io/it/logs.html</loc>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://frenchdiag.github.io/logs.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://frenchdiag.github.io/en/logs.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://frenchdiag.github.io/es/logs.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://frenchdiag.github.io/fr/logs.html"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://frenchdiag.github.io/it/logs.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://frenchdiag.github.io/de/logs.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://frenchdiag.github.io/logs.html"/>
+  </url>
+  <url>
+    <loc>https://frenchdiag.github.io/de/logs.html</loc>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://frenchdiag.github.io/logs.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://frenchdiag.github.io/en/logs.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://frenchdiag.github.io/es/logs.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://frenchdiag.github.io/fr/logs.html"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://frenchdiag.github.io/it/logs.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://frenchdiag.github.io/de/logs.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://frenchdiag.github.io/logs.html"/>
+  </url>
 </urlset>
