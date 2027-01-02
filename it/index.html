@@ -40,8 +40,7 @@ a{color:inherit;text-decoration:none}
 .nav-in{pointer-events:auto;display:flex;align-items:center;gap:26px;height:56px;
   padding:0 10px 0 20px;border-radius:999px;max-width:calc(100% - 24px)}
 .brand{display:flex;align-items:center;gap:9px;font-weight:700;font-size:17px;letter-spacing:-.02em;white-space:nowrap}
-.brand .fd{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;
-  background:linear-gradient(160deg,#1c2a12,#0d1408);color:var(--lime);font-size:13px;font-weight:800;letter-spacing:-.03em}
+.brand-logo{width:32px;height:32px;border-radius:9px;flex:none;display:block}
 .brand em{font-style:normal;color:var(--lime)}
 .nav-links{display:flex;align-items:center;gap:24px;font-size:14px;font-weight:500;color:#e8eee4;white-space:nowrap}
 .nav-links a{opacity:.88;transition:opacity .2s}
@@ -52,7 +51,7 @@ a{color:inherit;text-decoration:none}
   font:600 13px var(--font);color:#e8eee4;height:40px;padding:0 26px 0 14px;border-radius:999px;
   background:rgba(255,255,255,.08) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23c8d6a0' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 11px center}
 @media(max-width:860px){.nav-links a:not(.nav-cta){display:none}.nav-in{gap:14px;padding-left:14px}}
-@media(max-width:400px){.brand span{display:none}.nav-in{gap:10px}}
+@media(max-width:400px){.brand .brand-name{display:none}.nav-in{gap:10px}}
 
 /* ---------- hero ---------- */
 .hero{padding:172px 0 40px;text-align:center}
@@ -240,7 +239,7 @@ footer{margin-top:130px;border-top:1px solid var(--line);padding:44px 0 54px;col
 
 <header class="nav">
   <div class="nav-in">
-    <a class="brand" href="#"><span class="fd">FD</span><span>French<em>Diag</em></span></a>
+    <a class="brand" href="#" aria-label="FrenchDiag"><img class="brand-logo" src="/favicon.svg" alt="" width="32" height="32"><span class="brand-name">French<em>Diag</em></span></a>
     <nav class="nav-links">
       <a href="#recursos">Funzioni</a>
       <a href="#como-funciona">Come funziona</a>
@@ -518,7 +517,7 @@ footer{margin-top:130px;border-top:1px solid var(--line);padding:44px 0 54px;col
 
 <footer>
   <div class="wrap foot">
-    <a class="brand" href="#"><span class="fd">FD</span><span>French<em>Diag</em></span></a>
+    <a class="brand" href="#" aria-label="FrenchDiag"><img class="brand-logo" src="/favicon.svg" alt="" width="32" height="32"><span class="brand-name">French<em>Diag</em></span></a>
     <span>Diagnostica PSA per Peugeot, Citroën e DS.</span>
     <nav class="foot-links">
       <a href="https://instagram.com/appfrenchdiag">Instagram @appfrenchdiag</a>
