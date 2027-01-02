@@ -315,5 +315,41 @@ section.container{container-type:inline-size}
 </footer>
 
 
+<!-- Liquid glass forcado e transparente na dock (2027-01-01, aprovado pelo Giovanni) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<filter id="fd-liquid" x="-5%" y="-30%" width="110%" height="160%">
+<feTurbulence type="fractalNoise" baseFrequency="0.012 0.09" numOctaves="2" seed="7" result="n"/>
+<feGaussianBlur in="n" stdDeviation="2" result="nb"/>
+<feDisplacementMap in="SourceGraphic" in2="nb" scale="38" xChannelSelector="R" yChannelSelector="G"/>
+</filter></defs></svg>
+<style>
+.nav-in{position:relative;isolation:isolate;overflow:visible;
+ background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.03) 42%,rgba(255,255,255,.015) 60%,rgba(255,255,255,.06));
+ -webkit-backdrop-filter:blur(3px) saturate(165%) brightness(1.05);
+ backdrop-filter:url(#fd-liquid) blur(2px) saturate(170%) brightness(1.05) contrast(1.03);
+ border:1px solid rgba(255,255,255,.38);
+ box-shadow:
+  inset 0 1px 0 rgba(255,255,255,.75),
+  inset 0 -1px 0 rgba(255,255,255,.28),
+  inset 1px 0 0 rgba(255,80,80,.20),
+  inset -1px 0 0 rgba(80,180,255,.22),
+  inset 0 14px 22px -12px rgba(255,255,255,.30),
+  inset 0 -16px 24px -14px rgba(0,0,0,.40),
+  0 18px 44px rgba(0,0,0,.50),0 4px 14px rgba(0,0,0,.35);}
+.nav-in::before{content:"";position:absolute;inset:1px;border-radius:inherit;pointer-events:none;z-index:0;
+ background:linear-gradient(115deg,rgba(255,255,255,.16) 0%,rgba(255,255,255,.04) 26%,transparent 46%,transparent 68%,rgba(255,255,255,.07) 100%);}
+.nav-in::after{content:"";position:absolute;left:6%;right:6%;top:2px;height:44%;border-radius:999px;pointer-events:none;z-index:0;
+ background:radial-gradient(60% 100% at 50% 0%,rgba(255,255,255,.22),rgba(255,255,255,0) 70%);}
+.nav-in .brand-name,.nav-links a,.nav-in .lang-btn{text-shadow:0 1px 8px rgba(0,0,0,.55),0 0 2px rgba(0,0,0,.45)}
+.nav-links a{color:#eef2f6}
+.nav-in>*{position:relative;z-index:1}
+.nav-links a.nav-cta{background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.04));
+ -webkit-backdrop-filter:blur(2px) saturate(165%);backdrop-filter:url(#fd-liquid) blur(1.5px) saturate(170%) brightness(1.05);
+ border:1px solid rgba(255,255,255,.42);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.8),inset 0 -8px 14px -8px rgba(0,0,0,.5),0 6px 18px rgba(0,0,0,.35)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.nav-in{background:rgba(20,22,26,.92)}}
+@media (prefers-reduced-transparency:reduce){.nav-in{background:rgba(20,22,26,.95);backdrop-filter:none;-webkit-backdrop-filter:none}}
+@media (prefers-reduced-motion:reduce){.nav-links a{transition:none}.nav-links a:hover{transform:none}}
+</style>
 </body>
 </html>
