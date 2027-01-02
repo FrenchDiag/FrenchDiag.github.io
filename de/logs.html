@@ -229,10 +229,18 @@ h1,h2,h3{font-weight:600;letter-spacing:-.022em}
 <header class="tool-head container">
   <h1>Log analysieren</h1>
   <p class="lead">Öffne die von FrenchDiag aufgezeichnete CSV und sieh dir Ladedruck, Drehzahl, Drücke und Temperaturen im Diagramm an. Ziehe die Datei an eine beliebige Stelle der Seite.</p>
-  <div class="actions">
-    <button class="btn btn-primary" id="pickBtn" type="button">CSV-Datei auswählen</button>
-    <button class="btn btn-ghost" id="demoBtn" type="button">Mit Beispieldaten ansehen</button>
-    <input type="file" id="fileInput" accept=".csv,text/csv" hidden>
+  <div class="upload-zone" id="uploadZone" role="button" tabindex="0" aria-label="Log-CSV-Datei hochladen">
+    <svg class="upload-icon" viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M24 32V10"/><path d="M15 18l9-9 9 9"/>
+      <path d="M8 30v6a4 4 0 0 0 4 4h24a4 4 0 0 0 4-4v-6"/>
+    </svg>
+    <p class="upload-title">FrenchDiag-CSV hierher ziehen oder tippen, um zu wählen</p>
+    <p class="upload-sub">Die Datei wird nur in deinem Browser gelesen. Nichts wird hochgeladen.</p>
+    <div class="actions">
+      <button class="btn btn-primary" id="pickBtn" type="button">CSV-Datei auswählen</button>
+      <button class="btn btn-ghost" id="demoBtn" type="button">Mit Beispieldaten ansehen</button>
+      <input type="file" id="fileInput" accept=".csv,text/csv" hidden>
+    </div>
   </div>
   <p class="privacy-note"><strong>Dein Log verlässt diese Seite nicht.</strong> Die Datei wird nur in deinem Browser gelesen und gezeichnet; nichts wird an einen Server gesendet. Auch CSV-Dateien anderer Programme werden akzeptiert, mit einer Zeitspalte und einer Spalte pro Kanal.</p>
   <p class="status" id="status" role="status"></p>
@@ -255,6 +263,8 @@ h1,h2,h3{font-weight:600;letter-spacing:-.022em}
     <h2>Noch kein Log geöffnet</h2>
     <p>Wähle die von FrenchDiag exportierte CSV, ziehe die Datei hierher oder tippe auf „Mit Beispieldaten ansehen“, um das Werkzeug mit einer simulierten THP-Beschleunigung kennenzulernen.</p>
   </div>
+
+  <div class="series-switches" id="seriesSwitches" aria-label="Wichtigste Diagrammserien"></div>
 
   <div class="work" id="work">
     <div class="chart-wrap" id="chartWrap">
@@ -577,6 +587,7 @@ function buildChannelList(){
   }
 }
 function syncChannelList(){
+  if (window.syncSwitches) syncSwitches();
   for (const c of channels){
     if (c._cb) c._cb.checked = c.visible;
     if (c._li) c._li.classList.toggle("off", !c.visible);
@@ -863,6 +874,8 @@ function loadParsed(parsed, name){
   $("empty").style.display = "none";
   $("work").classList.add("on");
   buildPresets(); buildChannelList();
+  if (window.buildMetrics) buildMetrics();
+  if (window.buildSwitches) buildSwitches();
   requestAnimationFrame(draw);
   $("toolbar").scrollIntoView({block:"start"});
 }
@@ -1197,6 +1210,182 @@ body::after{
   document.addEventListener('keydown',function(e){
     if(e.key==='Escape'&&panel.classList.contains('open')) setOpen(false,true);
   });
+})();
+</script>
+<!-- Analisar log (2027-01-01): ideias da Biblioteca WWV Studio
+     (Painel de Metricas, Tempo de Resposta + Interruptor de Vidro,
+     Envio de Arquivo) recriadas do zero em CSS/JS proprio.
+     Nenhum codigo copiado de la. -->
+<style>
+/* 3. Envio de Arquivo */
+.upload-zone{margin-top:var(--space-xl);padding:var(--space-xl);border:1.5px dashed color-mix(in oklab,var(--color-accent) 38%,transparent);border-radius:24px;text-align:center;cursor:pointer;
+  background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.02));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22);
+  transition:border-color var(--dur-short) var(--ease-out),background-color var(--dur-short) var(--ease-out),box-shadow var(--dur-short) var(--ease-out)}
+.upload-zone:hover,.upload-zone:focus-visible,.upload-zone.dragover{border-color:var(--color-accent);
+  background:linear-gradient(180deg,rgba(216,250,0,.09),rgba(216,250,0,.03));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 0 0 4px rgba(216,250,0,.10),0 18px 44px -18px rgba(216,250,0,.35)}
+.upload-icon{width:44px;height:44px;margin:0 auto var(--space-md);color:var(--color-accent)}
+.upload-title{font-size:var(--text-lg);font-weight:650;letter-spacing:-.015em;color:var(--color-ink)}
+.upload-sub{color:var(--color-muted);font-size:var(--text-sm);margin-top:var(--space-2xs)}
+.upload-zone .actions{justify-content:center;margin-top:var(--space-lg)}
+/* 1. Painel de Metricas */
+.stats.on{display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));gap:12px;border-block:none;padding-block:0}
+.metric-card{padding:16px;border-radius:20px;border:1px solid rgba(255,255,255,.10);
+  background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.025));
+  backdrop-filter:blur(10px) saturate(150%);-webkit-backdrop-filter:blur(10px) saturate(150%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.26),0 12px 28px -16px rgba(0,0,0,.8);min-width:0}
+.metric-label{font-size:.75rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--color-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.metric-value{font-size:clamp(1.5rem,2.4vw,2rem);font-weight:650;letter-spacing:-.022em;line-height:1.12;margin-top:4px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.metric-value .metric-unit{font-size:.95rem;font-weight:600;color:var(--color-muted);letter-spacing:-.01em}
+.metric-delta{font-size:.8125rem;color:var(--color-muted);margin-top:4px;font-variant-numeric:tabular-nums}
+.metric-delta b{color:var(--color-accent);font-weight:700}
+.metric-card.metric-file .metric-value{font-size:1.05rem;line-height:1.3;word-break:break-all}
+/* 2. Interruptor de Vidro */
+.series-switches{display:none;flex-wrap:wrap;gap:8px;margin-bottom:var(--space-md)}
+.series-switches.on{display:flex}
+.glass-switch{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:6px 14px 6px 8px;border-radius:999px;cursor:pointer;
+  border:1px solid rgba(255,255,255,.12);color:var(--color-ink);font-weight:650;font-size:var(--text-sm);
+  background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.03));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28);transition:background-color var(--dur-short) var(--ease-out),opacity var(--dur-short) var(--ease-out)}
+.glass-switch .track{position:relative;width:44px;height:26px;flex:none;border-radius:999px;
+  background:rgba(255,255,255,.14);box-shadow:inset 0 1px 3px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.10);
+  transition:background-color var(--dur-short) var(--ease-out)}
+.glass-switch .knob{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;
+  background:linear-gradient(180deg,#ffffff,#dfe5da);box-shadow:0 2px 6px rgba(0,0,0,.45),inset 0 1px 0 #fff;
+  transition:transform var(--dur-short) var(--ease-out)}
+.glass-switch[aria-checked="true"] .track{background:rgba(216,250,0,.42);box-shadow:inset 0 1px 3px rgba(0,0,0,.3),inset 0 0 0 1px rgba(216,250,0,.5),0 0 14px -2px rgba(216,250,0,.45)}
+.glass-switch[aria-checked="true"] .knob{transform:translateX(18px)}
+.glass-switch[aria-checked="false"]{opacity:.62}
+.glass-switch .dot{width:10px;height:10px;border-radius:3px;flex:none}
+@media (max-width:40rem){
+  .upload-zone{padding:var(--space-lg) var(--space-md)}
+  .upload-zone .actions{flex-direction:column;align-items:stretch}
+  .upload-zone .btn{justify-content:center}
+  .stats.on{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .metric-card{padding:12px;border-radius:16px}
+}
+@media (prefers-reduced-motion:reduce){
+  .upload-zone,.glass-switch,.glass-switch .track,.glass-switch .knob{transition:none}
+}
+</style>
+<script>
+(function(){
+  "use strict";
+  var zone = document.getElementById("uploadZone");
+  if (zone){
+    var open = function(){ document.getElementById("fileInput").click(); };
+    zone.addEventListener("click", function(e){
+      if (e.target.closest("button")) return;
+      open();
+    });
+    zone.addEventListener("keydown", function(e){
+      if (e.key === "Enter" || e.key === " "){ e.preventDefault(); open(); }
+    });
+    ["dragenter","dragover"].forEach(function(ev){
+      zone.addEventListener(ev, function(e){ e.preventDefault(); zone.classList.add("dragover"); });
+    });
+    ["dragleave","drop"].forEach(function(ev){
+      zone.addEventListener(ev, function(){ zone.classList.remove("dragover"); });
+    });
+  }
+
+  function findChan(res){
+    for (var i = 0; i < res.length; i++){
+      var c = channels.find(function(ch){ return res[i].test(norm(ch.name)); });
+      if (c) return c;
+    }
+    return null;
+  }
+  function card(label, value, unit, deltaHtml){
+    var d = document.createElement("div"); d.className = "metric-card";
+    var l = document.createElement("div"); l.className = "metric-label"; l.textContent = label;
+    var v = document.createElement("div"); v.className = "metric-value";
+    v.textContent = value;
+    if (unit){
+      var u = document.createElement("span"); u.className = "metric-unit"; u.textContent = " " + unit;
+      v.appendChild(u);
+    }
+    d.appendChild(l); d.appendChild(v);
+    if (deltaHtml){
+      var t = document.createElement("div"); t.className = "metric-delta"; t.innerHTML = deltaHtml;
+      d.appendChild(t);
+    }
+    return d;
+  }
+  window.buildMetrics = function(){
+    var stats = document.getElementById("stats");
+    if (!stats || !fileInfo) return;
+    stats.innerHTML = "";
+    var boost = findChan([/turbo real|boost/]);
+    var rpm = findChan([/rotac|rpm/]);
+    var coolant = findChan([/temperatura da agua|coolant|arrefec/]);
+    var rail = findChan([/pressao do rail(?! solicit)|rail(?! solicit)/]);
+    var cards = [];
+    cards.push(card("Log-Dauer", fmtTime(full.t1), "",
+      "<b>" + fileInfo.samples.toLocaleString("de-DE") + "</b> Messwerte · " + channels.length + " Kanäle"));
+    if (boost) cards.push(card("Max. Boost", fmt(boost.max, ""), boost.unit || "bar",
+      "Ø <b>" + fmt(boost.mean, boost.unit) + "</b>"));
+    if (rpm) cards.push(card("Max. Drehzahl", fmt(rpm.max, ""), rpm.unit || "rpm",
+      "Ø <b>" + fmt(rpm.mean, rpm.unit) + "</b>"));
+    if (rail) cards.push(card("Max. Rail", fmt(rail.max, ""), rail.unit || "bar",
+      "Ø <b>" + fmt(rail.mean, rail.unit) + "</b>"));
+    if (coolant) cards.push(card("Max. Wassertemp.", fmt(coolant.max, ""), coolant.unit || "°C",
+      "Min <b>" + fmt(coolant.min, coolant.unit) + "</b> · Ø " + fmt(coolant.mean, coolant.unit)));
+    var fileCard = card("Datei", fileInfo.name, "",
+      fileInfo.format + (fileInfo.profile ? " · " + fileInfo.profile : "") +
+      (events.length ? " · " + events.length + (events.length > 1 ? " Ereignisse" : " Ereignis") : ""));
+    fileCard.classList.add("metric-file"); cards.push(fileCard);
+    cards.forEach(function(c){ stats.appendChild(c); });
+  };
+
+  var switchRefs = [];
+  window.buildSwitches = function(){
+    var box = document.getElementById("seriesSwitches");
+    if (!box) return;
+    box.innerHTML = ""; switchRefs = [];
+    var wanted = [/rotac|rpm/, /turbo real|boost/, /turbo solicit/, /pressao do rail(?! solicit)|rail(?! solicit)/,
+                  /acelerador|throttle|pedal/, /temperatura da agua|coolant/, /velocidade|speed/];
+    var picked = [];
+    wanted.forEach(function(re){
+      var c = channels.find(function(ch){ return re.test(norm(ch.name)) && picked.indexOf(ch) === -1; });
+      if (c && picked.length < 6) picked.push(c);
+    });
+    if (picked.length < 3){
+      channels.forEach(function(c){
+        if (picked.length < 6 && picked.indexOf(c) === -1) picked.push(c);
+      });
+    }
+    picked.forEach(function(c){
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "glass-switch"; b.setAttribute("role", "switch");
+      b.setAttribute("aria-checked", c.visible ? "true" : "false");
+      b.setAttribute("aria-label", "Serie anzeigen: " + c.name);
+      var track = document.createElement("span"); track.className = "track";
+      var knob = document.createElement("span"); knob.className = "knob";
+      track.appendChild(knob);
+      var dot = document.createElement("span"); dot.className = "dot"; dot.style.background = c.color;
+      var label = document.createElement("span"); label.textContent = c.name;
+      b.appendChild(track); b.appendChild(dot); b.appendChild(label);
+      b.addEventListener("click", function(){
+        c.visible = !c.visible;
+        b.setAttribute("aria-checked", c.visible ? "true" : "false");
+        syncChannelList(); draw();
+      });
+      box.appendChild(b);
+      switchRefs.push({chan: c, btn: b});
+    });
+    box.classList.toggle("on", picked.length > 0);
+  };
+  window.syncSwitches = function(){
+    switchRefs.forEach(function(r){
+      r.btn.setAttribute("aria-checked", r.chan.visible ? "true" : "false");
+    });
+  };
+  /* ?demo=1 carrega antes deste script: monta cards/switches retroativamente */
+  if (typeof channels !== "undefined" && channels.length){
+    window.buildMetrics(); window.buildSwitches();
+  }
 })();
 </script>
 </body>
