@@ -910,58 +910,224 @@ window.addEventListener("drop", e => {
 if (new URLSearchParams(location.search).get("demo") === "1") loadDemo();
 </script>
 
-<!-- Liquid glass forcado e transparente na dock (2027-01-01, aprovado pelo Giovanni) -->
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-<filter id="fd-liquid" x="-5%" y="-30%" width="110%" height="160%">
-<feTurbulence type="fractalNoise" baseFrequency="0.012 0.09" numOctaves="2" seed="7" result="n"/>
-<feGaussianBlur in="n" stdDeviation="2" result="nb"/>
-<feDisplacementMap in="SourceGraphic" in2="nb" scale="38" xChannelSelector="R" yChannelSelector="G"/>
-</filter></defs></svg>
 <style>
-.nav-in{position:relative;isolation:isolate;overflow:visible;
- background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.03) 42%,rgba(255,255,255,.015) 60%,rgba(255,255,255,.06));
- -webkit-backdrop-filter:blur(3px) saturate(165%) brightness(1.05);
- backdrop-filter:url(#fd-liquid) blur(2px) saturate(170%) brightness(1.05) contrast(1.03);
- border:1px solid rgba(255,255,255,.38);
- box-shadow:
-  inset 0 1px 0 rgba(255,255,255,.75),
-  inset 0 -1px 0 rgba(255,255,255,.28),
-  inset 1px 0 0 rgba(255,80,80,.20),
-  inset -1px 0 0 rgba(80,180,255,.22),
-  inset 0 14px 22px -12px rgba(255,255,255,.30),
-  inset 0 -16px 24px -14px rgba(0,0,0,.40),
-  0 18px 44px rgba(0,0,0,.50),0 4px 14px rgba(0,0,0,.35);}
-.nav-in::before{content:"";position:absolute;inset:1px;border-radius:inherit;pointer-events:none;z-index:0;
- background:linear-gradient(115deg,rgba(255,255,255,.16) 0%,rgba(255,255,255,.04) 26%,transparent 46%,transparent 68%,rgba(255,255,255,.07) 100%);}
-.nav-in::after{content:"";position:absolute;left:6%;right:6%;top:2px;height:44%;border-radius:999px;pointer-events:none;z-index:0;
- background:radial-gradient(60% 100% at 50% 0%,rgba(255,255,255,.22),rgba(255,255,255,0) 70%);}
-.nav-in .brand-name,.nav-links a,.nav-in .lang-btn{text-shadow:0 1px 8px rgba(0,0,0,.55),0 0 2px rgba(0,0,0,.45)}
-.nav-links a{color:#eef2f6}
+/* Linguagem Apple (2027-01-01): tipografia de sistema e respiro, conteúdo intacto */
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",system-ui,sans-serif}
+h1{letter-spacing:-.03em}
+h2{letter-spacing:-.02em}
+.nav-in{position:relative;isolation:isolate}
+.nav-in::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:0}
+.nav-in::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:0}
 .nav-in>*{position:relative;z-index:1}
-.nav-links a.nav-cta{background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.04));
- -webkit-backdrop-filter:blur(2px) saturate(165%);backdrop-filter:url(#fd-liquid) blur(1.5px) saturate(170%) brightness(1.05);
- border:1px solid rgba(255,255,255,.42);
- box-shadow:inset 0 1px 0 rgba(255,255,255,.8),inset 0 -8px 14px -8px rgba(0,0,0,.5),0 6px 18px rgba(0,0,0,.35)}
+.nav-links a{color:#eef2f6;text-shadow:0 1px 8px rgba(0,0,0,.45)}
+.brand .brand-name{text-shadow:0 1px 8px rgba(0,0,0,.45)}
+</style>
+<!-- PREVIA v2 Liquid Glass baseado em referencias (2027-01-01)
+     Apple HIG Materials (regular/clear, nunca glass sobre glass, tint comedido),
+     kube.io (refracao por mapa de deslocamento SDF, centro neutro, dobra so no
+     bezel, specular rim light), liquid-glass-react MIT (saturacao ~140-165,
+     aberracao sutil, blur baixo quando refrata).
+     Tecnica reimplementada, nenhum codigo copiado. -->
+<style>
+/* Base (todos os navegadores): frost regular — blur + saturacao + luminosidade.
+   Sem borda desenhada; separacao por highlight interno e sombra difusa. */
+.nav-in{
+  border:none !important;
+  background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.035) 46%,rgba(255,255,255,.02) 68%,rgba(255,255,255,.055));
+  -webkit-backdrop-filter:blur(14px) saturate(170%) brightness(1.05);
+  backdrop-filter:blur(14px) saturate(170%) brightness(1.05);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.60),
+    inset 0 -1px 0 rgba(255,255,255,.16),
+    inset 1px 0 0 rgba(255,255,255,.22),
+    inset -1px 0 0 rgba(255,255,255,.08),
+    inset 0 16px 22px -18px rgba(255,255,255,.38),
+    inset 0 -18px 24px -20px rgba(0,0,0,.42),
+    0 20px 44px -12px rgba(0,0,0,.55),
+    0 4px 16px rgba(0,0,0,.30);
+}
+/* Specular: luz fixa vinda do topo-esquerda (kube: rim light ~-60deg).
+   Brilho concentrado no rim superior esquerdo, some no restante. */
+.nav-in::before{
+  background:
+    radial-gradient(90% 130% at 12% -30%,rgba(255,255,255,.30),rgba(255,255,255,.06) 42%,transparent 66%),
+    linear-gradient(115deg,rgba(255,255,255,.12) 0%,transparent 34%,transparent 78%,rgba(255,255,255,.045) 100%);
+}
+.nav-in::after{
+  background:radial-gradient(58% 100% at 38% 0%,rgba(255,255,255,.16),rgba(255,255,255,0) 72%);
+}
+/* Chromium: refracao de verdade. Blur cai para 1.5px porque o centro do
+   vidro e quase plano — fundo nitido no meio, dobra so nas bordas. */
+.nav-in.fd-refract{
+  -webkit-backdrop-filter:blur(1.5px) saturate(165%) brightness(1.04);
+  backdrop-filter:url(#fd-liquid-v2) blur(1.5px) saturate(165%) brightness(1.04);
+}
+/* Nunca glass sobre glass (HIG/WWDC25): CTA e seletor sao preenchimento
+   translucido + vibrancy, sem backdrop-filter proprio e sem borda.
+   Raio concentrico: dock 28px - padding 8px = 20px. */
+.nav-links a.nav-cta{
+  min-height:40px;height:40px;padding-inline:16px;align-self:center;
+  border:none !important;border-radius:20px;
+  background:linear-gradient(180deg,rgba(216,250,0,.26),rgba(216,250,0,.13));
+  -webkit-backdrop-filter:none;backdrop-filter:none;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.50),inset 0 -8px 14px -10px rgba(0,0,0,.40);
+  color:#f4ffd6;
+}
+.nav-links a.nav-cta:hover{color:#ffffff;background:linear-gradient(180deg,rgba(216,250,0,.34),rgba(216,250,0,.18))}
+.lang-select{
+  min-height:40px;height:40px;align-self:center;border:none !important;border-radius:20px;
+  background-color:rgba(255,255,255,.07);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35);
+  color:#eef2f6;
+}
+@media (max-width:40rem){
+  .nav-in{gap:6px;padding-inline:10px}
+  .brand-logo{width:30px;height:30px}
+  .nav-links{gap:2px;min-width:0}
+  .nav-links a[href*="instagram.com"],.nav-links a[href*="#recursos"],.nav-links a[href*="#como-funciona"],.nav-links a[href$="privacidade.html"]{display:none}
+  .nav-links a{padding-inline:8px;font-size:.8125rem;min-height:40px}
+  .nav-links a.nav-cta{padding-inline:12px}
+  .lang-select{padding:6px 22px 6px 10px;font-size:.8125rem;background-position:right 8px center}
+}
+@media (max-width:24rem){
+  .nav-in{gap:4px;padding-inline:8px}
+  .brand-logo{width:28px;height:28px}
+  .nav-links a{padding-inline:6px;font-size:.75rem}
+  .nav-links a.nav-cta{padding-inline:10px}
+  .lang-select{padding:6px 20px 6px 8px;font-size:.75rem;background-position:right 7px center}
+}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.nav-in{background:rgba(20,22,26,.92)}}
 @media (prefers-reduced-transparency:reduce){.nav-in{background:rgba(20,22,26,.95);backdrop-filter:none;-webkit-backdrop-filter:none}}
 @media (prefers-reduced-motion:reduce){.nav-links a{transition:none}.nav-links a:hover{transform:none}}
-/* Dock de logs em telas estreitas (2027-01-01): nada cortado em 390/360px.
-   Instagram sai da dock no mobile (continua no rodape); fonte e respiros compactos. */
-@media (max-width:40rem){
- .nav-in{gap:6px;padding-inline:10px}
- .brand-logo{width:30px;height:30px}
- .nav-links{gap:2px;min-width:0}
- .nav-links a[href*="instagram.com"],.nav-links a[href*="#recursos"],.nav-links a[href*="#como-funciona"],.nav-links a[href$="privacidade.html"]{display:none}
- .nav-links a{padding-inline:8px;font-size:.8125rem}
- .nav-links a.nav-cta{padding-inline:10px}
- .lang-select{min-height:40px;padding:6px 22px 6px 10px;font-size:.8125rem;background-position:right 8px center}
+</style>
+<script>
+/* Mapa de deslocamento por SDF do retangulo arredondado (tecnica kube.io /
+   liquidglassdesign): centro neutro (128,128), dobra quadratica so no bezel,
+   direcao = normal da borda. Gerado no tamanho exato da dock em px. */
+(function(){
+  var isChromium = !!(window.chrome) || (navigator.userAgentData && navigator.userAgentData.brands.some(function(b){return /Chrom/i.test(b.brand)}));
+  if(!isChromium) return;
+  if(matchMedia('(prefers-reduced-transparency: reduce)').matches) return;
+  var dock = document.querySelector('.nav-in');
+  if(!dock) return;
+  var BEZEL = 18;          /* largura da faixa que dobra, px */
+  var MAX_SHIFT = 13;      /* deslocamento maximo no rim, px (scale do filtro) */
+  function sdf(x,y,w,h,r){
+    var qx = Math.abs(x-w/2)-(w/2-r), qy = Math.abs(y-h/2)-(h/2-r);
+    return Math.hypot(Math.max(qx,0),Math.max(qy,0)) + Math.min(Math.max(qx,qy),0) - r;
+  }
+  function build(){
+    var rect = dock.getBoundingClientRect();
+    var w = Math.max(2,Math.round(rect.width)), h = Math.max(2,Math.round(rect.height));
+    var r = Math.min(h/2, 28);
+    var c = document.createElement('canvas'); c.width=w; c.height=h;
+    var ctx = c.getContext('2d');
+    var img = ctx.createImageData(w,h), d = img.data;
+    for(var y=0;y<h;y++) for(var x=0;x<w;x++){
+      var inset = -sdf(x+.5,y+.5,w,h,r);           /* distancia ate a borda */
+      var t = Math.max(0, 1 - inset/BEZEL);        /* 1 no rim, 0 no centro */
+      var bend = t*t;                              /* falloff quadratico */
+      var e = 1;
+      var gx = sdf(x+e,y,w,h,r)-sdf(x-e,y,w,h,r);
+      var gy = sdf(x,y+e,w,h,r)-sdf(x,y-e,w,h,r);
+      var len = Math.hypot(gx,gy) || 1;
+      /* Amostra deslocada para fora ao longo da normal: o fundo comprime
+         no rim como numa lente convexa (lensing da Apple). */
+      var nx = gx/len, ny = gy/len;
+      var i = (y*w+x)*4;
+      d[i]   = 128 + nx*bend*127;
+      d[i+1] = 128 + ny*bend*127;
+      d[i+2] = 128; d[i+3] = 255;
+    }
+    ctx.putImageData(img,0,0);
+    var old = document.getElementById('fd-liquid-v2-svg');
+    if(old) old.remove();
+    var svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
+    svg.id='fd-liquid-v2-svg';
+    svg.setAttribute('width','0'); svg.setAttribute('height','0');
+    svg.setAttribute('style','position:absolute'); svg.setAttribute('aria-hidden','true');
+    svg.innerHTML = '<defs><filter id="fd-liquid-v2" x="0" y="0" width="'+w+'" height="'+h+'" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">'
+      + '<feImage href="'+c.toDataURL()+'" x="0" y="0" width="'+w+'" height="'+h+'" preserveAspectRatio="none" result="map"/>'
+      + '<feDisplacementMap in="SourceGraphic" in2="map" scale="'+MAX_SHIFT+'" xChannelSelector="R" yChannelSelector="G"/>'
+      + '</filter></defs>';
+    document.body.appendChild(svg);
+    dock.classList.add('fd-refract');
+  }
+  build();
+  var rt; addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(build,150)});
+})();
+</script>
+<!-- PREVIA v3 Fundo para revelar o Liquid Glass (2027-01-01)
+     Problema: fundo escuro e uniforme atras da dock = refracao invisivel.
+     Solucao: aurora tecnica nas cores da identidade (lime/verde/teal +
+     toque quente ambar) concentrada atras da dock ja no carregamento,
+     com linhas de contorno diagonais que o rim do vidro entorta.
+     Sem filter:blur (gradientes ja nascem suaves); animacao so transform. -->
+<style>
+body{background:#0a0f0c;isolation:isolate}
+/* Camada 1 — pocos de cor (aurora). Nucleo luminoso acima da dock,
+   desvanecendo para baixo para nao competir com o hero/texto. */
+body::before{
+  content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
+  background-image:
+    radial-gradient(closest-side,rgba(190,242,40,.62),rgba(150,220,40,.26) 46%,transparent 74%),
+    radial-gradient(closest-side,rgba(20,184,166,.60),rgba(16,150,140,.26) 48%,transparent 75%),
+    radial-gradient(closest-side,rgba(245,158,11,.46),rgba(230,120,30,.20) 50%,transparent 76%),
+    radial-gradient(closest-side,rgba(34,197,94,.24),rgba(24,160,90,.10) 52%,transparent 78%),
+    radial-gradient(closest-side,rgba(20,184,166,.18),transparent 74%),
+    linear-gradient(180deg,#0c120d 0%,#0a0f0c 42%,#0f1011 100%);
+  background-size:
+    max(560px,58vw) 360px,
+    max(680px,66vw) 400px,
+    max(500px,50vw) 340px,
+    max(860px,72vw) 640px,
+    max(760px,64vw) 560px,
+    100% 100%;
+  background-position:
+    -14% -150px,
+    46% -180px,
+    104% -140px,
+    92% 30%,
+    -18% 78%,
+    0 0;
+  background-repeat:no-repeat;
+  transform:scale(1.06);
+  animation:fd-aurora 38s ease-in-out infinite alternate;
 }
-@media (max-width:24rem){
- .nav-in{gap:4px;padding-inline:8px}
- .brand-logo{width:28px;height:28px}
- .nav-links a{padding-inline:6px;font-size:.75rem}
- .nav-links a.nav-cta{padding-inline:8px}
- .lang-select{padding:6px 20px 6px 8px;font-size:.75rem;background-position:right 7px center}
+/* Camada 2 — fita de aurora horizontal atras da dock + linhas de contorno
+   diagonais (assinatura tecnica/osciloscopio). Sao as linhas e a variacao
+   de cor que a refracao do rim entorta de forma visivel.
+   Mascara: forte no topo, some antes do meio da tela. */
+body::after{
+  content:"";position:fixed;inset:-70px;z-index:-1;pointer-events:none;
+  background-image:
+    linear-gradient(180deg,transparent 0%,rgba(10,15,12,.18) 38%,rgba(10,15,12,.55) 66%,rgba(10,15,12,.88) 86%,rgba(10,15,12,1) 100%),
+    linear-gradient(100deg,transparent 0%,rgba(190,242,40,.30) 16%,rgba(45,212,191,.34) 42%,rgba(52,211,153,.24) 64%,rgba(245,158,11,.30) 86%,transparent 100%),
+    repeating-linear-gradient(102deg,transparent 0 62px,rgba(216,250,0,.20) 62px 63px,transparent 63px 128px,rgba(45,212,191,.16) 128px 129px,transparent 129px 192px),
+    linear-gradient(180deg,rgba(255,255,255,.05),transparent 26%,rgba(10,15,12,.42) 82%);
+  background-size:100% 92vh,100% 92vh,auto,100% 100%;
+  background-position:50% -70px,50% -70px,0 0,0 0;
+  background-repeat:no-repeat,no-repeat,repeat,no-repeat;
+  -webkit-mask-image:linear-gradient(180deg,#000 0,#000 16vh,rgba(0,0,0,.72) 36vh,rgba(0,0,0,.38) 56vh,rgba(0,0,0,.14) 74vh,transparent 92vh);
+  mask-image:linear-gradient(180deg,#000 0,#000 16vh,rgba(0,0,0,.72) 36vh,rgba(0,0,0,.38) 56vh,rgba(0,0,0,.14) 74vh,transparent 92vh);
+  animation:fd-contour 52s ease-in-out infinite alternate;
+}
+@keyframes fd-aurora{
+  from{transform:translate3d(-1.6vw,-1vh,0) scale(1.06)}
+  to{transform:translate3d(1.6vw,1.4vh,0) scale(1.10)}
+}
+@keyframes fd-contour{
+  from{transform:translate3d(-26px,0,0)}
+  to{transform:translate3d(26px,10px,0)}
+}
+@media (prefers-reduced-motion:reduce){
+  body::before,body::after{animation:none}
+}
+@media (forced-colors:active){
+  body::before,body::after{display:none}
+}
+@media print{
+  body::before,body::after{display:none}
 }
 </style>
 </body>
